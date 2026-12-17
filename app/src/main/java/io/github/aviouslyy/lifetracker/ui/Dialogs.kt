@@ -80,7 +80,6 @@ private data class RollResult(val id: Int, val text: String)
 fun GameMenuDialog(
     state: GameState,
     onNewGame: (playerCount: Int, startingLife: Int) -> Unit,
-    onPickFirstPlayer: () -> Unit,
     onShowHistory: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -149,7 +148,6 @@ fun GameMenuDialog(
                         Chip("dN", Modifier.weight(1f)) { askDieSize = true }
                         Chip("coin", Modifier.weight(1f)) { randomize(Coin) }
                     }
-                    Chip("Pick who goes first", Modifier.fillMaxWidth(), onClick = onPickFirstPlayer)
                 }
 
                 Chip("Game history", Modifier.fillMaxWidth(), onClick = onShowHistory)

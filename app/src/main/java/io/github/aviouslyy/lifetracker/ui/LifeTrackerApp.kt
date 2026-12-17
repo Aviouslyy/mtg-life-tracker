@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +41,8 @@ private val Gap = 6.dp
 
 @Composable
 fun LifeTrackerApp(state: GameState) {
-    var showMenu by remember { mutableStateOf(false) }
+    // The menu doubles as the game setup screen, so it opens whenever the app starts.
+    var showMenu by rememberSaveable { mutableStateOf(true) }
     var showHistory by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Int?>(null) }
     var highlighted by remember { mutableStateOf<Int?>(null) }
@@ -118,11 +120,7 @@ fun LifeTrackerApp(state: GameState) {
         GameMenuDialog(
             state = state,
             onNewGame = { count, life ->
-                clearHighlight()
                 state.newGame(count, life)
-                showMenu = false
-            },
-            onPickFirstPlayer = {
                 showMenu = false
                 pickFirstPlayer()
             },
