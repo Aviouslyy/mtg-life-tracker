@@ -118,7 +118,7 @@ fun GameMenuDialog(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Chip("d6", Modifier.weight(1f)) { showRoll("d6 · ${Random.nextInt(1, 7)}") }
                         Chip("d20", Modifier.weight(1f)) { showRoll("d20 · ${Random.nextInt(1, 21)}") }
-                        Chip("Coin", Modifier.weight(1f)) {
+                        Chip("coin", Modifier.weight(1f)) {
                             showRoll(if (Random.nextBoolean()) "Heads" else "Tails")
                         }
                     }
