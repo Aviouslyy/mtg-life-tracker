@@ -195,14 +195,14 @@ private fun Toggle(label: String, on: Boolean, modifier: Modifier = Modifier, on
         modifier
             .height(40.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (on) Gold else Color.Black.copy(alpha = 0.22f))
-            .border(1.dp, if (on) Gold else Hairline, RoundedCornerShape(14.dp))
+            .background(if (on) Accent else Color.Black.copy(alpha = 0.22f))
+            .border(1.dp, if (on) Accent else Hairline, RoundedCornerShape(14.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
-            color = if (on) OnGold else Color.White,
+            color = if (on) OnAccent else Color.White,
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,

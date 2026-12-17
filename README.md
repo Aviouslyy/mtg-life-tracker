@@ -21,7 +21,7 @@ the MTG life counter a lot of players liked:
   Commander damage also comes off the life total. Counters in use show as small badges beside the life total.
 - A player whose life reaches 0, who has 10 poison, or who has taken 21 damage from one commander is
   dimmed and marked **OUT**.
-- The game menu opens when the app starts, and **tapping the gold medallion** in the middle reopens it. In it you can:
+- The game menu opens when the app starts, and **tapping the onyx medallion** in the middle reopens it. In it you can:
   - choose 2–6 players and 20, 30 or 40 starting life, which take effect when you start a new game
   - roll a d6, a d20 or a die with any number of sides (dN), or flip a coin
   - open the **game history**, where quick taps are merged ("−3", not "−1 −1 −1")

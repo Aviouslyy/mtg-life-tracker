@@ -129,7 +129,7 @@ fun PlayerPanel(
             .clip(PanelShape)
             .background(playerColor(player.colorIndex))
             .drawBehind { if (dim > 0f) drawRect(Color.Black.copy(alpha = dim)) }
-            .then(if (borderWidth > 0.dp) Modifier.border(borderWidth, Gold, PanelShape) else Modifier)
+            .then(if (borderWidth > 0.dp) Modifier.border(borderWidth, Accent, PanelShape) else Modifier)
     ) {
         AnimatedContent(
             targetState = sheetOpen,
@@ -225,7 +225,7 @@ private fun LifeView(
         // The status pill takes the place of the "−" hint below the total.
         when {
             highlight == Highlight.Chosen ->
-                StatusPill("GOES FIRST", background = Gold, color = OnGold, modifier = Modifier.offset(y = glyphOffset))
+                StatusPill("GOES FIRST", background = Accent, color = OnAccent, modifier = Modifier.offset(y = glyphOffset))
             eliminated ->
                 StatusPill("OUT", background = Color.Black.copy(alpha = 0.35f), color = Color.White, modifier = Modifier.offset(y = glyphOffset))
             else -> Glyph("−", Modifier.offset(y = glyphOffset))
@@ -313,9 +313,9 @@ private fun StatusPill(text: String, background: Color, color: Color, modifier: 
 private fun CounterBadges(state: GameState, seat: Int, modifier: Modifier = Modifier) {
     val player = state.players[seat]
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        if (state.monarch == seat) Badge("MONARCH", gold = true)
-        if (state.initiative == seat) Badge("INITIATIVE", gold = true)
-        if (player.citysBlessing) Badge("BLESSING", gold = true)
+        if (state.monarch == seat) Badge("MONARCH", accent = true)
+        if (state.initiative == seat) Badge("INITIATIVE", accent = true)
+        if (player.citysBlessing) Badge("BLESSING", accent = true)
         Counter.entries.forEach { counter ->
             val value = player.counter(counter)
             if (value > 0) Badge("${counter.short.uppercase()}  $value")
@@ -329,11 +329,11 @@ private fun CounterBadges(state: GameState, seat: Int, modifier: Modifier = Modi
 }
 
 @Composable
-private fun Badge(text: String, dot: Color? = null, gold: Boolean = false) {
+private fun Badge(text: String, dot: Color? = null, accent: Boolean = false) {
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (gold) Gold else Color.Black.copy(alpha = 0.24f))
+            .background(if (accent) Accent else Color.Black.copy(alpha = 0.24f))
             .padding(horizontal = 9.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -349,7 +349,7 @@ private fun Badge(text: String, dot: Color? = null, gold: Boolean = false) {
         }
         Text(
             text = text,
-            color = if (gold) OnGold else Color.White,
+            color = if (accent) OnAccent else Color.White,
             style = LabelStyle.copy(fontSize = 10.sp, letterSpacing = 1.2.sp, fontFeatureSettings = "tnum"),
         )
     }

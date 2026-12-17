@@ -13,15 +13,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.github.aviouslyy.lifetracker.R
 
-// Onyx: near-black surfaces, jewel-tone players and a single champagne-gold accent.
+// Onyx: flat black and white, like the stone. Near-black surfaces, solid player colors and white as the one accent.
 val Background = Color(0xFF09090C)
 val DialogSurface = Color(0xFF15151B)
 val Muted = Color(0xFF23232B)
 val Hairline = Color.White.copy(alpha = 0.08f)
 val TextSecondary = Color.White.copy(alpha = 0.55f)
 
-val Gold = Color(0xFFD8B36A)
-val OnGold = Color(0xFF1C1508)
+val Accent = Color.White
+val OnAccent = Background
 
 val Gain = Color(0xFF8FD6A8)
 val Loss = Color(0xFFF19A9A)
@@ -49,22 +49,21 @@ val LabelStyle = TextStyle(
     letterSpacing = 1.8.sp,
 )
 
-class Jewel(val name: String, val color: Color)
+/** A color a player can pick for their panel; [name] is read out by screen readers. */
+class PlayerColor(val name: String, val color: Color)
 
 val PlayerColors = listOf(
-    Jewel("Sapphire", Color(0xFF2C5FA8)),
-    Jewel("Ruby", Color(0xFFA8323E)),
-    Jewel("Emerald", Color(0xFF1E7F57)),
-    Jewel("Amethyst", Color(0xFF6A45A6)),
-    Jewel("Amber", Color(0xFFB8741F)),
-    Jewel("Jade", Color(0xFF167C78)),
-    Jewel("Garnet", Color(0xFF9E3A63)),
-    Jewel("Slate", Color(0xFF4A5566)),
+    PlayerColor("Sapphire", Color(0xFF2C5FA8)),
+    PlayerColor("Ruby", Color(0xFFA8323E)),
+    PlayerColor("Emerald", Color(0xFF1E7F57)),
+    PlayerColor("Amethyst", Color(0xFF6A45A6)),
+    PlayerColor("Amber", Color(0xFFB8741F)),
+    PlayerColor("Jade", Color(0xFF167C78)),
+    PlayerColor("Garnet", Color(0xFF9E3A63)),
+    PlayerColor("Slate", Color(0xFF4A5566)),
 )
 
-fun jewel(index: Int): Jewel = PlayerColors[index.mod(PlayerColors.size)]
-
-fun playerColor(index: Int): Color = jewel(index).color
+fun playerColor(index: Int): Color = PlayerColors[index.mod(PlayerColors.size)].color
 
 private fun TextStyle.outfit() = copy(fontFamily = Outfit)
 
@@ -73,8 +72,8 @@ fun LifeTrackerTheme(content: @Composable () -> Unit) {
     val base = Typography()
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Gold,
-            onPrimary = OnGold,
+            primary = Accent,
+            onPrimary = OnAccent,
             surface = DialogSurface,
             onSurface = Color.White,
             onSurfaceVariant = TextSecondary,

@@ -211,7 +211,7 @@ private fun RollResultDialog(
                 Crossfade(targetState = result, label = "roll") { shown ->
                     Text(
                         text = shown.text,
-                        color = Gold,
+                        color = Accent,
                         fontSize = 56.sp,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
@@ -242,7 +242,7 @@ private fun Wordmark() {
         Column {
             Text(
                 "ONYX",
-                color = Gold,
+                color = Accent,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 7.sp,
@@ -285,7 +285,7 @@ fun EditPlayerDialog(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 row.forEach { i ->
                                     ColorSwatch(
-                                        jewel = PlayerColors[i],
+                                        option = PlayerColors[i],
                                         selected = i == colorIndex,
                                         onClick = { colorIndex = i },
                                         modifier = Modifier.weight(1f),
@@ -306,13 +306,13 @@ fun EditPlayerDialog(
 }
 
 @Composable
-private fun ColorSwatch(jewel: Jewel, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    // A gold ring sits just outside the selected stone.
+private fun ColorSwatch(option: PlayerColor, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // A white ring sits just outside the selected color.
     Box(
         modifier
             .aspectRatio(1f)
             .clip(CircleShape)
-            .then(if (selected) Modifier.border(2.dp, Gold, CircleShape) else Modifier)
+            .then(if (selected) Modifier.border(2.dp, Accent, CircleShape) else Modifier)
             .clickable(onClick = onClick)
             .padding(5.dp),
         contentAlignment = Alignment.Center,
@@ -321,12 +321,12 @@ private fun ColorSwatch(jewel: Jewel, selected: Boolean, onClick: () -> Unit, mo
             Modifier
                 .fillMaxSize()
                 .clip(CircleShape)
-                .background(jewel.color)
+                .background(option.color)
                 .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {
-                Icon(Icons.Rounded.Check, contentDescription = "${jewel.name}, selected", tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Check, contentDescription = "${option.name}, selected", tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -452,13 +452,13 @@ private fun Segmented(options: List<Int>, selected: Int, onSelect: (Int) -> Unit
                     .weight(1f)
                     .height(40.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (isSelected) Gold else Color.Transparent)
+                    .background(if (isSelected) Accent else Color.Transparent)
                     .clickable { onSelect(option) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = option.toString(),
-                    color = if (isSelected) OnGold else Color.White,
+                    color = if (isSelected) OnAccent else Color.White,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,
                     style = NumberStyle,
