@@ -325,6 +325,7 @@ private fun CounterBadges(state: GameState, seat: Int, modifier: Modifier = Modi
     val player = state.players[seat]
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         if (state.monarch == seat) Badge("MONARCH", gold = true)
+        if (state.initiative == seat) Badge("INITIATIVE", gold = true)
         if (player.citysBlessing) Badge("BLESSING", gold = true)
         Counter.entries.forEach { counter ->
             val value = player.counter(counter)

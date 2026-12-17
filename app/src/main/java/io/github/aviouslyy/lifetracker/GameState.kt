@@ -63,6 +63,10 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
     var monarch by mutableStateOf(prefs.getInt(KEY_MONARCH, -1).takeIf { it >= 0 })
         private set
 
+    /** Seat of the player who has the initiative, if anyone. */
+    var initiative by mutableStateOf(prefs.getInt(KEY_INITIATIVE, -1).takeIf { it >= 0 })
+        private set
+
     var startedAt by mutableLongStateOf(prefs.getLong(KEY_STARTED_AT, clock()))
         private set
 
@@ -119,6 +123,11 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         save()
     }
 
+    fun toggleInitiative(seat: Int) {
+        initiative = if (initiative == seat) null else seat
+        save()
+    }
+
     fun toggleCitysBlessing(seat: Int) {
         players[seat] = players[seat].copy(citysBlessing = !players[seat].citysBlessing)
         save()
@@ -142,6 +151,7 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
             )
         }
         monarch = null
+        initiative = null
         history.clear()
         startedAt = clock()
         gameId++
@@ -210,6 +220,7 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
             putInt(KEY_COUNT, playerCount)
             putInt(KEY_START, startingLife)
             putInt(KEY_MONARCH, monarch ?: -1)
+            putInt(KEY_INITIATIVE, initiative ?: -1)
             putLong(KEY_STARTED_AT, startedAt)
             putString(KEY_HISTORY, historyJson.toString())
             players.forEachIndexed { i, p ->
@@ -238,6 +249,7 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         private const val KEY_COUNT = "player_count"
         private const val KEY_START = "starting_life"
         private const val KEY_MONARCH = "monarch"
+        private const val KEY_INITIATIVE = "initiative"
         private const val KEY_STARTED_AT = "started_at"
         private const val KEY_HISTORY = "history"
     }

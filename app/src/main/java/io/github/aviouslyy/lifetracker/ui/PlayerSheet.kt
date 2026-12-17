@@ -45,6 +45,9 @@ private class SheetRow(
     val onChange: (Int) -> Unit,
 )
 
+/** An on/off status a player can hold, such as the monarch. */
+private class SheetToggle(val label: String, val on: Boolean, val onClick: () -> Unit)
+
 /**
  * A player's counters, drawn inside their own panel so it faces them like the life total does.
  * Commander damage is tracked separately for every opponent and also comes off the life total.
@@ -74,6 +77,11 @@ fun PlayerSheet(
             )
         }
     }
+    val toggles = listOf(
+        SheetToggle("Monarch", state.monarch == seat) { state.toggleMonarch(seat) },
+        SheetToggle("Initiative", state.initiative == seat) { state.toggleInitiative(seat) },
+        SheetToggle("City's Blessing", player.citysBlessing) { state.toggleCitysBlessing(seat) },
+    )
 
     Column(
         Modifier
@@ -107,9 +115,11 @@ fun PlayerSheet(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Toggle("Monarch", state.monarch == seat, Modifier.weight(1f)) { state.toggleMonarch(seat) }
-                    Toggle("City's blessing", player.citysBlessing, Modifier.weight(1f)) { state.toggleCitysBlessing(seat) }
+                // All three fit side by side on a wide panel; otherwise they wrap after two.
+                toggles.chunked(if (columns == 2) 3 else 2).forEach { line ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        line.forEach { t -> Toggle(t.label, t.on, Modifier.weight(1f), t.onClick) }
+                    }
                 }
                 rows.chunked(columns).forEach { line ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
