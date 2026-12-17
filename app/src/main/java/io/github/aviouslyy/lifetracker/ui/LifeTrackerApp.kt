@@ -117,9 +117,9 @@ fun LifeTrackerApp(state: GameState) {
     if (showMenu) {
         GameMenuDialog(
             state = state,
-            onNewGame = {
+            onNewGame = { count, life ->
                 clearHighlight()
-                state.newGame()
+                state.newGame(count, life)
                 showMenu = false
             },
             onPickFirstPlayer = {
@@ -130,7 +130,6 @@ fun LifeTrackerApp(state: GameState) {
                 showMenu = false
                 showHistory = true
             },
-            onSettingsChanged = ::clearHighlight,
             onDismiss = { showMenu = false },
         )
     }

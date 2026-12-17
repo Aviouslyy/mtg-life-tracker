@@ -129,19 +129,10 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         save()
     }
 
-    fun changePlayerCount(count: Int) {
-        if (count == playerCount) return
-        playerCount = count
-        newGame()
-    }
-
-    fun changeStartingLife(life: Int) {
-        if (life == startingLife) return
-        startingLife = life
-        newGame()
-    }
-
-    fun newGame() {
+    /** Starts a fresh game, optionally with a new player count and starting life. */
+    fun newGame(playerCount: Int = this.playerCount, startingLife: Int = this.startingLife) {
+        this.playerCount = playerCount.coerceIn(MIN_PLAYERS, MAX_PLAYERS)
+        this.startingLife = startingLife
         for (i in players.indices) {
             players[i] = players[i].copy(
                 life = startingLife,

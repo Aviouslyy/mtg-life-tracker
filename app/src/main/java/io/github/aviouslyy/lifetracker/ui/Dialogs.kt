@@ -68,12 +68,14 @@ private data class RollResult(val id: Int, val text: String)
 @Composable
 fun GameMenuDialog(
     state: GameState,
-    onNewGame: () -> Unit,
+    onNewGame: (playerCount: Int, startingLife: Int) -> Unit,
     onPickFirstPlayer: () -> Unit,
     onShowHistory: () -> Unit,
-    onSettingsChanged: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // Settings only take effect on NEW GAME; dismissing the menu discards them.
+    var pendingCount by remember { mutableIntStateOf(state.playerCount) }
+    var pendingLife by remember { mutableIntStateOf(state.startingLife) }
     var roll by remember { mutableStateOf<RollResult?>(null) }
     fun showRoll(text: String) {
         roll = RollResult((roll?.id ?: 0) + 1, text)
@@ -91,26 +93,15 @@ fun GameMenuDialog(
                 Labeled("Players") {
                     Segmented(
                         options = (GameState.MIN_PLAYERS..GameState.MAX_PLAYERS).toList(),
-                        selected = state.playerCount,
-                        onSelect = {
-                            onSettingsChanged()
-                            state.changePlayerCount(it)
-                        },
+                        selected = pendingCount,
+                        onSelect = { pendingCount = it },
                     )
                 }
                 Labeled("Starting life") {
                     Segmented(
                         options = StartingLifeOptions,
-                        selected = state.startingLife,
-                        onSelect = {
-                            onSettingsChanged()
-                            state.changeStartingLife(it)
-                        },
-                    )
-                    Text(
-                        "Changing either starts a new game.",
-                        fontSize = 12.sp,
-                        color = TextSecondary,
+                        selected = pendingLife,
+                        onSelect = { pendingLife = it },
                     )
                 }
 
@@ -141,7 +132,7 @@ fun GameMenuDialog(
 
                 Chip("Game history", Modifier.fillMaxWidth(), onClick = onShowHistory)
 
-                Button(onClick = onNewGame, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Button(onClick = { onNewGame(pendingCount, pendingLife) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                     Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
                 }
             }
