@@ -2,7 +2,6 @@ package io.github.aviouslyy.lifetracker.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,23 +94,16 @@ fun LifeTrackerApp(state: GameState) {
             )
         }
 
-        // The brand medallion doubles as the menu button.
-        Box(
-            Modifier
+        // The brand medallion (a black onyx oval on a white disc) doubles as the menu button.
+        Image(
+            painter = painterResource(R.drawable.ic_mark),
+            contentDescription = "Game menu",
+            modifier = Modifier
                 .align(Alignment.Center)
                 .size(56.dp)
                 .clip(CircleShape)
-                .background(Background)
-                .border(1.5.dp, Gold, CircleShape)
                 .clickable { showMenu = true },
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_mark),
-                contentDescription = "Game menu",
-                modifier = Modifier.size(width = 26.dp, height = 24.dp),
-            )
-        }
+        )
     }
 
     if (showMenu) {

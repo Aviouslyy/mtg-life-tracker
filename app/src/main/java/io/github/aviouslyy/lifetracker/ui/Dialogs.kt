@@ -229,14 +229,14 @@ private fun RollResultDialog(
     }
 }
 
-/** The Onyx gem and wordmark. */
+/** The Onyx mark (a black oval on a white disc) and wordmark. */
 @Composable
 private fun Wordmark() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Image(
             painter = painterResource(R.drawable.ic_mark),
             contentDescription = null,
-            modifier = Modifier.size(width = 30.dp, height = 28.dp),
+            modifier = Modifier.size(32.dp),
         )
         Spacer(Modifier.width(14.dp))
         Column {
