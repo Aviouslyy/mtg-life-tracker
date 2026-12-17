@@ -321,7 +321,7 @@ private fun ColorSwatch(jewel: Jewel, selected: Boolean, onClick: () -> Unit, mo
             Modifier
                 .fillMaxSize()
                 .clip(CircleShape)
-                .background(jewel.brush)
+                .background(jewel.color)
                 .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
@@ -390,7 +390,7 @@ private fun HistoryRow(state: GameState, entry: HistoryEntry) {
             Modifier
                 .size(10.dp)
                 .clip(CircleShape)
-                .background(jewel(player.colorIndex).brush)
+                .background(playerColor(player.colorIndex))
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

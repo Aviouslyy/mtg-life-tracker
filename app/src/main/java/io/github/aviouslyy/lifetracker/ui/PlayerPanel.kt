@@ -45,10 +45,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -72,13 +69,6 @@ private const val BIG_STEP = 10
 private const val DELTA_VISIBLE_MS = 1500L
 
 private val PanelShape = RoundedCornerShape(22.dp)
-
-/** A fine light edge along the top of each panel, like light catching a polished stone. */
-private val EdgeHighlight = Brush.verticalGradient(
-    listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f), Color.Transparent)
-)
-
-private val LifeShadow = Shadow(color = Color.Black.copy(alpha = 0.35f), offset = Offset(0f, 8f), blurRadius = 28f)
 
 /**
  * One player's area, modelled on Carbon: tap above the life total to gain 1 and below it to lose 1,
@@ -137,9 +127,8 @@ fun PlayerPanel(
         modifier
             .rotateLayout(rotation)
             .clip(PanelShape)
-            .background(jewel(player.colorIndex).brush)
+            .background(playerColor(player.colorIndex))
             .drawBehind { if (dim > 0f) drawRect(Color.Black.copy(alpha = dim)) }
-            .border(1.dp, EdgeHighlight, PanelShape)
             .then(if (borderWidth > 0.dp) Modifier.border(borderWidth, Gold, PanelShape) else Modifier)
     ) {
         AnimatedContent(
@@ -259,7 +248,7 @@ private fun LifeView(
                 fontSize = lifeSize,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.02).em,
-                style = NumberStyle.copy(shadow = LifeShadow),
+                style = NumberStyle,
             )
         }
 

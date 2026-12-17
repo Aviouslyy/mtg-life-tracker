@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.aviouslyy.lifetracker.GameState
@@ -101,10 +100,9 @@ fun LifeTrackerApp(state: GameState) {
             Modifier
                 .align(Alignment.Center)
                 .size(56.dp)
-                .shadow(12.dp, CircleShape)
                 .clip(CircleShape)
                 .background(Background)
-                .border(1.5.dp, GoldRing, CircleShape)
+                .border(1.5.dp, Gold, CircleShape)
                 .clickable { showMenu = true },
             contentAlignment = Alignment.Center,
         ) {

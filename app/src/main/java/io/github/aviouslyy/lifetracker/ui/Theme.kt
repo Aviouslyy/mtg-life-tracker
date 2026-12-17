@@ -4,9 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -23,10 +21,7 @@ val Hairline = Color.White.copy(alpha = 0.08f)
 val TextSecondary = Color.White.copy(alpha = 0.55f)
 
 val Gold = Color(0xFFD8B36A)
-val GoldLight = Color(0xFFF1DCA7)
-val GoldDeep = Color(0xFF9C7636)
 val OnGold = Color(0xFF1C1508)
-val GoldRing = Brush.sweepGradient(listOf(GoldLight, Gold, GoldDeep, Gold, GoldLight))
 
 val Gain = Color(0xFF8FD6A8)
 val Loss = Color(0xFFF19A9A)
@@ -54,12 +49,7 @@ val LabelStyle = TextStyle(
     letterSpacing = 1.8.sp,
 )
 
-class Jewel(val name: String, val color: Color) {
-    /** Lit from above: a touch lighter at the top, deeper at the bottom. */
-    val brush: Brush = Brush.verticalGradient(
-        listOf(lerp(color, Color.White, 0.10f), color, lerp(color, Color.Black, 0.35f))
-    )
-}
+class Jewel(val name: String, val color: Color)
 
 val PlayerColors = listOf(
     Jewel("Sapphire", Color(0xFF2C5FA8)),
