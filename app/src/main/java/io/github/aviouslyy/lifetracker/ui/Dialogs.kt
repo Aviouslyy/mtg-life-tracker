@@ -48,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,7 +61,17 @@ import kotlin.random.Random
 
 private val StartingLifeOptions = listOf(20, 30, 40)
 private const val MAX_NAME_LENGTH = 20
+private const val MIN_DIE_SIZE = 2
+private const val MAX_DIE_SIZE = 1000
+private const val DEFAULT_DIE_SIZE = 6
 private val DialogShape = RoundedCornerShape(28.dp)
+
+/** A die or coin: what to call it, the button that repeats it, and how to get one result. */
+private class Randomizer(val title: String, val againLabel: String, val draw: () -> String)
+
+private fun die(sides: Int) = Randomizer("d$sides", "Roll again") { Random.nextInt(1, sides + 1).toString() }
+
+private val Coin = Randomizer("Coin", "Flip again") { if (Random.nextBoolean()) "Heads" else "Tails" }
 
 /** [id] makes a repeated identical result (two 7s in a row) still animate. */
 private data class RollResult(val id: Int, val text: String)
@@ -76,9 +87,35 @@ fun GameMenuDialog(
     // Settings only take effect on NEW GAME; dismissing the menu discards them.
     var pendingCount by remember { mutableIntStateOf(state.playerCount) }
     var pendingLife by remember { mutableIntStateOf(state.startingLife) }
-    var roll by remember { mutableStateOf<RollResult?>(null) }
-    fun showRoll(text: String) {
-        roll = RollResult((roll?.id ?: 0) + 1, text)
+    var randomizer by remember { mutableStateOf<Randomizer?>(null) }
+    var roll by remember { mutableStateOf(RollResult(0, "")) }
+    fun randomize(r: Randomizer) {
+        randomizer = r
+        roll = RollResult(roll.id + 1, r.draw())
+    }
+    var askDieSize by remember { mutableStateOf(false) }
+    var lastDieSize by remember { mutableIntStateOf(DEFAULT_DIE_SIZE) }
+
+    if (askDieSize) {
+        DieSizeDialog(
+            initial = lastDieSize,
+            onRoll = { sides ->
+                lastDieSize = sides
+                askDieSize = false
+                randomize(die(sides))
+            },
+            onDismiss = { askDieSize = false },
+        )
+    }
+
+    randomizer?.let { r ->
+        RollResultDialog(
+            title = r.title,
+            againLabel = r.againLabel,
+            result = roll,
+            onAgain = { randomize(r) },
+            onDismiss = { randomizer = null },
+        )
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -107,25 +144,10 @@ fun GameMenuDialog(
 
                 Labeled("Random") {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Chip("d6", Modifier.weight(1f)) { showRoll("d6 · ${Random.nextInt(1, 7)}") }
-                        Chip("d20", Modifier.weight(1f)) { showRoll("d20 · ${Random.nextInt(1, 21)}") }
-                        Chip("coin", Modifier.weight(1f)) {
-                            showRoll(if (Random.nextBoolean()) "Heads" else "Tails")
-                        }
-                    }
-                    Crossfade(targetState = roll, label = "roll") { result ->
-                        Text(
-                            text = result?.text ?: "",
-                            color = Gold,
-                            fontSize = 30.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.Center,
-                            style = NumberStyle,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(if (result == null) 0.dp else 44.dp)
-                                .padding(top = 6.dp),
-                        )
+                        Chip("d6", Modifier.weight(1f)) { randomize(die(6)) }
+                        Chip("d20", Modifier.weight(1f)) { randomize(die(20)) }
+                        Chip("dN", Modifier.weight(1f)) { askDieSize = true }
+                        Chip("coin", Modifier.weight(1f)) { randomize(Coin) }
                     }
                     Chip("Pick who goes first", Modifier.fillMaxWidth(), onClick = onPickFirstPlayer)
                 }
@@ -134,6 +156,75 @@ fun GameMenuDialog(
 
                 Button(onClick = { onNewGame(pendingCount, pendingLife) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                     Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                }
+            }
+        }
+    }
+}
+
+/** Asks how many sides the die has, then hands back that number to roll. */
+@Composable
+private fun DieSizeDialog(initial: Int, onRoll: (sides: Int) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf(initial.toString()) }
+    val sides = text.toIntOrNull()?.takeIf { it in MIN_DIE_SIZE..MAX_DIE_SIZE }
+    val roll = { sides?.let(onRoll) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        BrandSurface {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Text("DIE SIZE", color = TextSecondary, style = LabelStyle)
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { new -> text = new.filter(Char::isDigit).take(4) },
+                    label = { Text("Sides") },
+                    supportingText = { Text("$MIN_DIE_SIZE–$MAX_DIE_SIZE") },
+                    isError = text.isNotEmpty() && sides == null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { roll() }),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text("Cancel", color = TextSecondary) }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = { roll() }, enabled = sides != null) {
+                        Text("Roll", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Shows a die roll or coin flip, with a button to do it again. */
+@Composable
+private fun RollResultDialog(
+    title: String,
+    againLabel: String,
+    result: RollResult,
+    onAgain: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        BrandSurface {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Text(title.uppercase(), color = TextSecondary, style = LabelStyle)
+                Crossfade(targetState = result, label = "roll") { shown ->
+                    Text(
+                        text = shown.text,
+                        color = Gold,
+                        fontSize = 56.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        style = NumberStyle,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text("Close", color = TextSecondary) }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = onAgain) { Text(againLabel, fontWeight = FontWeight.SemiBold) }
                 }
             }
         }

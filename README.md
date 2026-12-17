@@ -23,7 +23,7 @@ the MTG life counter a lot of players liked:
   dimmed and marked **OUT**.
 - **Tap the gold medallion** in the middle to:
   - choose 2–6 players and 20, 30 or 40 starting life
-  - roll a d6 or d20, flip a coin, or randomly pick who goes first
+  - roll a d6, a d20 or a die with any number of sides (dN), flip a coin, or randomly pick who goes first
   - open the **game history**, where quick taps are merged ("−3", not "−1 −1 −1")
   - start a new game
 
