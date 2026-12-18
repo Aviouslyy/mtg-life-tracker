@@ -78,14 +78,6 @@ fun SettingsDialog(state: GameState, onDismiss: () -> Unit) {
                         label = { "${it.label} taps" },
                         icon = { option, color -> TapOrientationIcon(option, color) },
                     )
-                    Text(
-                        when (state.tapOrientation) {
-                            TapOrientation.Portrait -> "Tap the top of a panel to gain life, the bottom to lose it."
-                            TapOrientation.Landscape -> "Tap the right of a panel to gain life, the left to lose it."
-                        },
-                        color = TextSecondary,
-                        fontSize = 13.sp,
-                    )
                 }
             }
         }
