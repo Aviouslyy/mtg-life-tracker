@@ -66,12 +66,21 @@ private const val MAX_DIE_SIZE = 1000
 private const val DEFAULT_DIE_SIZE = 6
 private val DialogShape = RoundedCornerShape(28.dp)
 
-/** A die or coin: what to call it, the button that repeats it, and how to get one result. */
-private class Randomizer(val title: String, val againLabel: String, val draw: () -> String)
+/**
+ * A die or coin: what to call it, the button that repeats it, and how to get one result.
+ * [asksSize] marks the dN die, whose repeat button goes back to the size picker.
+ */
+private class Randomizer(
+    val title: String,
+    val againLabel: String,
+    val asksSize: Boolean = false,
+    val draw: () -> String,
+)
 
-private fun die(sides: Int) = Randomizer("d$sides", "Roll again") { Random.nextInt(1, sides + 1).toString() }
+private fun die(sides: Int, asksSize: Boolean = false) =
+    Randomizer("d$sides", "Roll again", asksSize) { Random.nextInt(1, sides + 1).toString() }
 
-private val Coin = Randomizer("Coin", "Flip again") { if (Random.nextBoolean()) "Heads" else "Tails" }
+private val Coin = Randomizer("Coin", "Flip Again") { if (Random.nextBoolean()) "heads" else "tails" }
 
 /** [id] makes a repeated identical result (two 7s in a row) still animate. */
 private data class RollResult(val id: Int, val text: String)
@@ -101,7 +110,7 @@ fun GameMenuDialog(
             onRoll = { sides ->
                 lastDieSize = sides
                 askDieSize = false
-                randomize(die(sides))
+                randomize(die(sides, asksSize = true))
             },
             onDismiss = { askDieSize = false },
         )
@@ -112,7 +121,15 @@ fun GameMenuDialog(
             title = r.title,
             againLabel = r.againLabel,
             result = roll,
-            onAgain = { randomize(r) },
+            onAgain = {
+                if (r.asksSize) {
+                    // Back to the size picker, filled in with this size, to roll it again or pick another.
+                    randomizer = null
+                    askDieSize = true
+                } else {
+                    randomize(r)
+                }
+            },
             onDismiss = { randomizer = null },
         )
     }
@@ -150,7 +167,7 @@ fun GameMenuDialog(
                     }
                 }
 
-                Chip("Game history", Modifier.fillMaxWidth(), onClick = onShowHistory)
+                Chip("Game History", Modifier.fillMaxWidth(), onClick = onShowHistory)
 
                 Button(onClick = { onNewGame(pendingCount, pendingLife) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                     Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
