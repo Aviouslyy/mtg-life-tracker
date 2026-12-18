@@ -194,6 +194,9 @@ private fun LifeView(
     onPassMarker: (Marker) -> Unit,
 ) {
     val player = state.players[seat]
+    // Side-by-side, player 2's start edge meets player 1's on the centre line under the medallion,
+    // so their badges swap to the end edge (and the change pill to the start) to stay on the outside.
+    val badgesAtEnd = state.sideBySide && seat == 1
     val currentOnOpenSheet by rememberUpdatedState(onOpenSheet)
     val deltaAlpha by animateFloatAsState(
         targetValue = if (showDelta) 1f else 0f,
@@ -274,8 +277,8 @@ private fun LifeView(
             fontWeight = FontWeight.SemiBold,
             style = NumberStyle,
             modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 14.dp)
+                .align(if (badgesAtEnd) Alignment.CenterStart else Alignment.CenterEnd)
+                .padding(start = if (badgesAtEnd) 14.dp else 0.dp, end = if (badgesAtEnd) 0.dp else 14.dp)
                 .alpha(deltaAlpha)
                 .clip(RoundedCornerShape(50))
                 .background(Color.Black.copy(alpha = 0.25f))
@@ -286,9 +289,12 @@ private fun LifeView(
             state = state,
             seat = seat,
             onPassMarker = onPassMarker,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 12.dp),
+            alignEnd = badgesAtEnd,
+            modifier = if (badgesAtEnd) {
+                Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)
+            } else {
+                Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
+            },
         )
 
         // A panel's own bottom edge always faces the edge of the screen, well clear of the
@@ -326,12 +332,23 @@ private fun StatusPill(text: String, background: Color, color: Color, modifier: 
 
 /**
  * Small badges beside the life total for every counter that is in use. Tapping the monarch or
- * initiative badge offers to pass it to another player.
+ * initiative badge offers to pass it to another player. [alignEnd] lines them up on their right
+ * edge, for badges that sit at the end of the panel.
  */
 @Composable
-private fun CounterBadges(state: GameState, seat: Int, onPassMarker: (Marker) -> Unit, modifier: Modifier = Modifier) {
+private fun CounterBadges(
+    state: GameState,
+    seat: Int,
+    onPassMarker: (Marker) -> Unit,
+    alignEnd: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     val player = state.players[seat]
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(
+        modifier,
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
+    ) {
         Marker.entries.forEach { marker ->
             if (state.holder(marker) == seat) {
                 Badge(marker.label.uppercase(), accent = true, onClick = { onPassMarker(marker) })

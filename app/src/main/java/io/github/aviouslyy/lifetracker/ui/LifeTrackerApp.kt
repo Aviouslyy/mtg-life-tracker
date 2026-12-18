@@ -97,14 +97,13 @@ fun LifeTrackerApp(state: GameState) {
         }
 
         // The brand medallion (a polished onyx stone set in a slate disc) doubles as the menu button.
-        // Side-by-side panels keep their badges and change pill along the centre line, so there it
-        // moves to the far edge of the table, between the two panels' top corners, and turns with them.
+        // It sits in the middle of the screen; side-by-side it turns to face the players.
         val sideBySide = state.sideBySide
         Image(
             painter = painterResource(R.drawable.ic_mark),
             contentDescription = "Game menu",
             modifier = Modifier
-                .align(if (sideBySide) Alignment.CenterEnd else Alignment.Center)
+                .align(Alignment.Center)
                 .size(56.dp)
                 .rotate(if (sideBySide) 90f else 0f)
                 .clip(CircleShape)
