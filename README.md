@@ -14,7 +14,7 @@ browser or file manager the first time. Requires Android 8.0 or newer.
 The controls follow [Carbon](https://apps.apple.com/us/app/carbon-mtg-tabletop-utility/id1209153225),
 the MTG life counter a lot of players liked:
 
-- **Tap above** a life total to gain 1, **tap below** it to lose 1. **Press and hold** for 10.
+- **Tap above** a life total to gain 1, **tap below** it to lose 1 (or right and left, with landscape taps). **Press and hold** for 10.
   A badge beside the total shows how much it just changed.
 - **Swipe down** on a player (or tap their name) to open their counters: poison, energy, experience,
   commander tax, storm, the monarch, the initiative and the City's Blessing, plus **commander damage from each opponent**.
@@ -28,9 +28,15 @@ the MTG life counter a lot of players liked:
   - open the **game history**, where quick taps are merged ("−3", not "−1 −1 −1")
   - start a **new game**, which randomly picks who goes first by highlighting that player
 - Close the menu without starting a new game to pick up the saved game where you left off.
+- The **cog** in the menu opens settings, which take effect right away:
+  - **orientation**, for 2 players: portrait (sitting across from each other) or landscape (sitting
+    next to each other, with the phone sideways in front of you)
+  - **tap orientation**: portrait (tap the top of a panel to gain life, the bottom to lose it) or
+    landscape (tap the right to gain, the left to lose)
 
-Panels turn to face each player: with two players the top panel is upside down, and with three or more
-the phone lies between two rows of players. The screen stays on during a game, and the current game is
+Panels turn to face each player: with two players in portrait the top panel is upside down, in landscape
+the app turns to landscape with both panels upright (so menus and the keyboard read the same way), and with
+three or more the phone lies between two rows of players. The screen stays on during a game, and the current game is
 saved if you leave the app.
 
 ## Building

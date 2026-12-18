@@ -1,11 +1,13 @@
 package io.github.aviouslyy.lifetracker.ui
 
+import android.content.res.Configuration
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,15 +21,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,9 +49,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -54,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import io.github.aviouslyy.lifetracker.GameState
 import io.github.aviouslyy.lifetracker.HistoryEntry
 import io.github.aviouslyy.lifetracker.Player
@@ -105,6 +117,11 @@ fun GameMenuDialog(
     }
     var askDieSize by remember { mutableStateOf(false) }
     var lastDieSize by remember { mutableIntStateOf(DEFAULT_DIE_SIZE) }
+    var showSettings by remember { mutableStateOf(false) }
+
+    if (showSettings) {
+        SettingsDialog(state = state, onDismiss = { showSettings = false })
+    }
 
     if (askDieSize) {
         DieSizeDialog(
@@ -136,50 +153,106 @@ fun GameMenuDialog(
         )
     }
 
-    Dialog(onDismissRequest = onDismiss) {
+    // A landscape screen (side-by-side players) is short, so the menu splits into two columns.
+    val landscape = isLandscape()
+    val spacing = if (landscape) 16.dp else 20.dp
+
+    val gameSetup = @Composable {
+        Labeled("Players") {
+            Segmented(
+                options = (GameState.MIN_PLAYERS..GameState.MAX_PLAYERS).toList(),
+                selected = pendingCount,
+                onSelect = { pendingCount = it },
+            )
+        }
+        Labeled("Starting life") {
+            Segmented(
+                options = StartingLifeOptions,
+                selected = pendingLife,
+                onSelect = { pendingLife = it },
+            )
+        }
+    }
+
+    val actions = @Composable {
+        Labeled("Random") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("d6", Modifier.weight(1f)) { randomize(die(6)) }
+                Chip("dN", Modifier.weight(1f)) { askDieSize = true }
+                Chip("coin", Modifier.weight(1f)) { randomize(Coin) }
+                Chip("player", Modifier.weight(1f), onClick = onPickPlayer)
+            }
+        }
+
+        Chip("Game History", Modifier.fillMaxWidth(), onClick = onShowHistory)
+
+        Button(onClick = { onNewGame(pendingCount, pendingLife) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+        }
+    }
+
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
             Column(
-                Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(if (landscape) 20.dp else 24.dp),
+                verticalArrangement = Arrangement.spacedBy(spacing),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { Wordmark() }
+                    RoundIconButton(onClick = { showSettings = true }) {
+                        Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = Color.White, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.width(10.dp))
                     RoundIconButton(onClick = onDismiss) {
                         Icon(Icons.Rounded.Close, contentDescription = "Close menu", tint = Color.White, modifier = Modifier.size(22.dp))
                     }
                 }
                 HorizontalDivider(color = Hairline)
 
-                Labeled("Players") {
-                    Segmented(
-                        options = (GameState.MIN_PLAYERS..GameState.MAX_PLAYERS).toList(),
-                        selected = pendingCount,
-                        onSelect = { pendingCount = it },
-                    )
-                }
-                Labeled("Starting life") {
-                    Segmented(
-                        options = StartingLifeOptions,
-                        selected = pendingLife,
-                        onSelect = { pendingLife = it },
-                    )
-                }
-
-                Labeled("Random") {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Chip("d6", Modifier.weight(1f)) { randomize(die(6)) }
-                        Chip("dN", Modifier.weight(1f)) { askDieSize = true }
-                        Chip("coin", Modifier.weight(1f)) { randomize(Coin) }
-                        Chip("player", Modifier.weight(1f), onClick = onPickPlayer)
+                if (landscape) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing)) { gameSetup() }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing)) { actions() }
                     }
-                }
-
-                Chip("Game History", Modifier.fillMaxWidth(), onClick = onShowHistory)
-
-                Button(onClick = { onNewGame(pendingCount, pendingLife) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                } else {
+                    gameSetup()
+                    actions()
                 }
             }
+        }
+    }
+}
+
+/** True when the screen is wider than it is tall, as it is for side-by-side players. */
+@Composable
+internal fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+/**
+ * The app's dialog. On a landscape screen it may grow wider than a portrait one, so the game menu can
+ * lay out in two columns.
+ *
+ * It is the same dialog in both orientations, so turning the screen only resizes it. Swapping in a
+ * different dialog would close and reopen it, and a reopened menu would cover any dialog it had
+ * opened, such as settings.
+ */
+@Composable
+internal fun BrandDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    val maxWidth = if (isLandscape()) 640.dp else 560.dp
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            // The dialog window fills the screen, so tapping the backdrop has to close it by hand.
+            Spacer(
+                Modifier
+                    .fillMaxSize()
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
+            )
+            Box(
+                Modifier
+                    .padding(24.dp)
+                    .widthIn(max = maxWidth)
+            ) { content() }
         }
     }
 }
@@ -191,7 +264,7 @@ private fun DieSizeDialog(initial: Int, onRoll: (sides: Int) -> Unit, onDismiss:
     val sides = text.toIntOrNull()?.takeIf { it in MIN_DIE_SIZE..MAX_DIE_SIZE }
     val roll = { sides?.let(onRoll) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text("DIE SIZE", color = TextSecondary, style = LabelStyle)
@@ -228,7 +301,7 @@ private fun RollResultDialog(
     onAgain: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismiss) {
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text(title.uppercase(), color = TextSecondary, style = LabelStyle)
@@ -285,10 +358,18 @@ fun EditPlayerDialog(
     var name by remember { mutableStateOf(player.name) }
     var colorIndex by remember { mutableIntStateOf(player.colorIndex) }
     val save = { onSave(name.trim().ifEmpty { player.name }, colorIndex) }
+    // A landscape screen is wide but short, so the colors fit on one row.
+    val landscape = isLandscape()
+    val colorsPerRow = if (landscape) PlayerColors.size else 4
 
-    Dialog(onDismissRequest = onDismiss) {
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(if (landscape) 20.dp else 24.dp),
+                verticalArrangement = Arrangement.spacedBy(if (landscape) 16.dp else 20.dp),
+            ) {
                 Text("PLAYER", color = TextSecondary, style = LabelStyle)
                 OutlinedTextField(
                     value = name,
@@ -305,7 +386,7 @@ fun EditPlayerDialog(
                 )
                 Labeled("Color") {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PlayerColors.indices.chunked(4).forEach { row ->
+                        PlayerColors.indices.chunked(colorsPerRow).forEach { row ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 row.forEach { i ->
                                     ColorSwatch(
@@ -358,7 +439,7 @@ private fun ColorSwatch(option: PlayerColor, selected: Boolean, onClick: () -> U
 
 @Composable
 fun HistoryDialog(state: GameState, onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
             Column(Modifier.padding(vertical = 24.dp)) {
                 Text(
@@ -375,7 +456,8 @@ fun HistoryDialog(state: GameState, onDismiss: () -> Unit) {
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                     )
                 } else {
-                    LazyColumn(Modifier.heightIn(max = 460.dp)) {
+                    // Shrinks to leave room for the Close button on a short landscape screen.
+                    LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 460.dp)) {
                         items(state.history.asReversed()) { entry -> HistoryRow(state, entry) }
                     }
                 }
@@ -440,7 +522,7 @@ private fun HistoryRow(state: GameState, entry: HistoryEntry) {
 }
 
 @Composable
-private fun BrandSurface(content: @Composable () -> Unit) {
+internal fun BrandSurface(content: @Composable () -> Unit) {
     Surface(
         shape = DialogShape,
         color = DialogSurface,
@@ -451,7 +533,7 @@ private fun BrandSurface(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Labeled(label: String, content: @Composable () -> Unit) {
+internal fun Labeled(label: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(label.uppercase(), color = TextSecondary, style = LabelStyle)
         content()
@@ -459,10 +541,20 @@ private fun Labeled(label: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Segmented(options: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun <T> Segmented(
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: (T) -> String = { it.toString() },
+    textStyle: TextStyle = NumberStyle.copy(fontSize = 16.sp),
+    enabled: Boolean = true,
+    /** Draws an option in place of its [label], which then only names it for accessibility. */
+    icon: (@Composable (option: T, color: Color) -> Unit)? = null,
+) {
     Row(
         Modifier
             .fillMaxWidth()
+            .alpha(if (enabled) 1f else 0.38f)
             .clip(RoundedCornerShape(16.dp))
             .background(Color.Black.copy(alpha = 0.35f))
             .border(1.dp, Hairline, RoundedCornerShape(16.dp))
@@ -471,22 +563,27 @@ private fun Segmented(options: List<Int>, selected: Int, onSelect: (Int) -> Unit
     ) {
         options.forEach { option ->
             val isSelected = option == selected
+            val color = if (isSelected) OnAccent else Color.White
             Box(
                 Modifier
                     .weight(1f)
                     .height(40.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (isSelected) Accent else Color.Transparent)
-                    .clickable { onSelect(option) },
+                    .clickable(enabled = enabled) { onSelect(option) }
+                    .then(if (icon != null) Modifier.semantics { contentDescription = label(option) } else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = option.toString(),
-                    color = if (isSelected) OnAccent else Color.White,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    style = NumberStyle,
-                )
+                if (icon != null) {
+                    icon(option, color)
+                } else {
+                    Text(
+                        text = label(option),
+                        color = color,
+                        fontWeight = FontWeight.SemiBold,
+                        style = textStyle,
+                    )
+                }
             }
         }
     }

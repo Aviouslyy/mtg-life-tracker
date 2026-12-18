@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.aviouslyy.lifetracker.GameState
+import io.github.aviouslyy.lifetracker.Orientation
 import io.github.aviouslyy.lifetracker.R
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -79,7 +80,7 @@ fun LifeTrackerApp(state: GameState) {
             .windowInsetsPadding(WindowInsets.displayCutout)
             .padding(Gap)
     ) {
-        PlayerGrid(state.playerCount) { index, rotation, modifier ->
+        PlayerGrid(state.playerCount, state.orientation) { index, rotation, modifier ->
             PlayerPanel(
                 state = state,
                 seat = index,
@@ -143,18 +144,27 @@ fun LifeTrackerApp(state: GameState) {
 }
 
 /**
- * Two players sit across from each other. With more, the phone lies between two rows of players,
- * so panels on the left face left and panels on the right face right.
+ * Two players sit either across from each other (portrait: the top panel is upside down) or
+ * next to each other (landscape: the app turns to landscape and the panels sit upright, player 1
+ * on the left). With more, the phone lies between
+ * two rows of players, so panels on the left face left and panels on the right face right.
  */
 @Composable
 private fun PlayerGrid(
     count: Int,
+    orientation: Orientation,
     panel: @Composable (index: Int, rotation: Int, modifier: Modifier) -> Unit,
 ) {
     if (count == 2) {
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Gap)) {
-            panel(0, 180, Modifier.weight(1f).fillMaxWidth())
-            panel(1, 0, Modifier.weight(1f).fillMaxWidth())
+        when (orientation) {
+            Orientation.Portrait -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Gap)) {
+                panel(0, 180, Modifier.weight(1f).fillMaxWidth())
+                panel(1, 0, Modifier.weight(1f).fillMaxWidth())
+            }
+            Orientation.Landscape -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                panel(0, 0, Modifier.weight(1f).fillMaxHeight())
+                panel(1, 0, Modifier.weight(1f).fillMaxHeight())
+            }
         }
         return
     }

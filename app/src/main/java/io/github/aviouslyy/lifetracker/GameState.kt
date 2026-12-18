@@ -20,6 +20,24 @@ enum class Counter(val label: String, val short: String) {
     Storm("Storm", "Storm"),
 }
 
+/** How a two-player game is laid out. Games with more players always use two facing rows. */
+enum class Orientation(val label: String) {
+    /** The players sit across from each other, so the two panels mirror each other. */
+    Portrait("Portrait"),
+
+    /** The players sit next to each other, so the app turns to landscape with both panels upright. */
+    Landscape("Landscape"),
+}
+
+/** Where on a player's panel to tap to change their life. */
+enum class TapOrientation(val label: String) {
+    /** Tap the top half to gain life, the bottom half to lose it. */
+    Portrait("Portrait"),
+
+    /** Tap the right half to gain life, the left half to lose it. */
+    Landscape("Landscape"),
+}
+
 /** Designations held by one player at a time, which pass between players during the game. */
 enum class Marker(val label: String) {
     Monarch("Monarch"),
@@ -63,6 +81,20 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         private set
 
     var startingLife by mutableIntStateOf(prefs.getInt(KEY_START, 20))
+        private set
+
+    /** Only used with two players; kept for more so it comes back when switching to two again. */
+    var orientation by mutableStateOf(loadOrientation())
+        private set
+
+    /** True when two players sit next to each other, so the app turns to landscape. */
+    val landscape: Boolean
+        get() = playerCount == 2 && orientation == Orientation.Landscape
+
+    /** A setting for every player and game, not part of the game itself. */
+    var tapOrientation by mutableStateOf(
+        TapOrientation.entries.firstOrNull { it.name == prefs.getString(KEY_TAP_ORIENTATION, null) } ?: TapOrientation.Portrait
+    )
         private set
 
     /** Seat of the player who is the monarch, if anyone. */
@@ -152,8 +184,22 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         save()
     }
 
+    /** Lays out a two-player game differently; takes effect at once and keeps the game going. */
+    fun changeOrientation(orientation: Orientation) {
+        this.orientation = orientation
+        save()
+    }
+
+    fun changeTapOrientation(tapOrientation: TapOrientation) {
+        this.tapOrientation = tapOrientation
+        save()
+    }
+
     /** Starts a fresh game, optionally with a new player count and starting life. */
-    fun newGame(playerCount: Int = this.playerCount, startingLife: Int = this.startingLife) {
+    fun newGame(
+        playerCount: Int = this.playerCount,
+        startingLife: Int = this.startingLife,
+    ) {
         this.playerCount = playerCount.coerceIn(MIN_PLAYERS, MAX_PLAYERS)
         this.startingLife = startingLife
         for (i in players.indices) {
@@ -223,6 +269,13 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         }
     }.getOrDefault(emptyList())
 
+    private fun loadOrientation(): Orientation = when (val saved = prefs.getString(KEY_ORIENTATION, null)) {
+        // Saved before the orientations were renamed.
+        "HeadToHead" -> Orientation.Portrait
+        "SideBySide" -> Orientation.Landscape
+        else -> Orientation.entries.firstOrNull { it.name == saved } ?: Orientation.Portrait
+    }
+
     private fun save() {
         val historyJson = JSONArray()
         history.forEach { e ->
@@ -233,6 +286,8 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         prefs.edit {
             putInt(KEY_COUNT, playerCount)
             putInt(KEY_START, startingLife)
+            putString(KEY_ORIENTATION, orientation.name)
+            putString(KEY_TAP_ORIENTATION, tapOrientation.name)
             putInt(KEY_MONARCH, monarch ?: -1)
             putInt(KEY_INITIATIVE, initiative ?: -1)
             putLong(KEY_STARTED_AT, startedAt)
@@ -262,6 +317,8 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         private const val KIND_COMMANDER = "cmd:"
         private const val KEY_COUNT = "player_count"
         private const val KEY_START = "starting_life"
+        private const val KEY_ORIENTATION = "orientation"
+        private const val KEY_TAP_ORIENTATION = "tap_orientation"
         private const val KEY_MONARCH = "monarch"
         private const val KEY_INITIATIVE = "initiative"
         private const val KEY_STARTED_AT = "started_at"

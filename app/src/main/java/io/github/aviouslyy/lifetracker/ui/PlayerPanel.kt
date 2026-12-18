@@ -21,11 +21,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import io.github.aviouslyy.lifetracker.Counter
 import io.github.aviouslyy.lifetracker.GameState
 import io.github.aviouslyy.lifetracker.Marker
+import io.github.aviouslyy.lifetracker.TapOrientation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -194,6 +198,9 @@ private fun LifeView(
     onPassMarker: (Marker) -> Unit,
 ) {
     val player = state.players[seat]
+    // In a landscape two-player game, player 2's left edge meets player 1's on the centre line under the medallion,
+    // so their badges swap to the right edge (and the change pill to the left) to stay on the outside.
+    val badgesAtEnd = state.landscape && seat == 1
     val currentOnOpenSheet by rememberUpdatedState(onOpenSheet)
     val deltaAlpha by animateFloatAsState(
         targetValue = if (showDelta) 1f else 0f,
@@ -223,48 +230,67 @@ private fun LifeView(
         val lifeSize = with(LocalDensity.current) { digitHeight.toSp() }
         val glyphOffset = digitHeight * 0.64f + 16.dp
 
-        Column(Modifier.fillMaxSize()) {
-            TapZone(
-                onTap = { onLifeChange(SMALL_STEP) },
-                onLongPress = { onLifeChange(BIG_STEP) },
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
-            TapZone(
-                onTap = { onLifeChange(-SMALL_STEP) },
-                onLongPress = { onLifeChange(-BIG_STEP) },
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
+        // Portrait taps gain life on the top half and lose it on the bottom; landscape taps lose it
+        // on the left half and gain it on the right.
+        val sideTaps = state.tapOrientation == TapOrientation.Landscape
+        val gain = @Composable { modifier: Modifier ->
+            TapZone(onTap = { onLifeChange(SMALL_STEP) }, onLongPress = { onLifeChange(BIG_STEP) }, modifier = modifier)
+        }
+        val lose = @Composable { modifier: Modifier ->
+            TapZone(onTap = { onLifeChange(-SMALL_STEP) }, onLongPress = { onLifeChange(-BIG_STEP) }, modifier = modifier)
+        }
+        if (sideTaps) {
+            Row(Modifier.fillMaxSize()) {
+                lose(Modifier.weight(1f).fillMaxHeight())
+                gain(Modifier.weight(1f).fillMaxHeight())
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                gain(Modifier.weight(1f).fillMaxWidth())
+                lose(Modifier.weight(1f).fillMaxWidth())
+            }
         }
 
-        Glyph("+", Modifier.offset(y = -glyphOffset))
-        // The status pill takes the place of the "−" hint below the total.
+        if (!sideTaps) Glyph("+", Modifier.offset(y = -glyphOffset))
+        // The status pill sits below the total, in place of the portrait "−" hint.
         when {
             highlight == Highlight.Chosen ->
                 StatusPill("", background = Accent, color = OnAccent, modifier = Modifier.offset(y = glyphOffset))
             eliminated ->
                 StatusPill("OUT", background = Color.Black.copy(alpha = 0.35f), color = Color.White, modifier = Modifier.offset(y = glyphOffset))
-            else -> Glyph("−", Modifier.offset(y = glyphOffset))
+            !sideTaps -> Glyph("−", Modifier.offset(y = glyphOffset))
         }
 
-        // Gains roll up into place, losses roll down.
-        AnimatedContent(
-            targetState = player.life,
-            transitionSpec = {
-                val up = targetState > initialState
-                (slideInVertically(tween(160)) { if (up) it / 3 else -it / 3 } + fadeIn(tween(160))) togetherWith
-                    (slideOutVertically(tween(160)) { if (up) -it / 3 else it / 3 } + fadeOut(tween(120))) using
-                    SizeTransform(clip = false)
-            },
-            label = "life",
-        ) { life ->
-            Text(
-                text = if (life < 0) "−${-life}" else life.toString(),
-                color = Color.White,
-                fontSize = lifeSize,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = (-0.02).em,
-                style = NumberStyle,
-            )
+        // With side taps the hints sit either side of the total and move out as it widens.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (sideTaps) {
+                Glyph("−")
+                Spacer(Modifier.width(16.dp))
+            }
+            // Gains roll up into place, losses roll down.
+            AnimatedContent(
+                targetState = player.life,
+                transitionSpec = {
+                    val up = targetState > initialState
+                    (slideInVertically(tween(160)) { if (up) it / 3 else -it / 3 } + fadeIn(tween(160))) togetherWith
+                        (slideOutVertically(tween(160)) { if (up) -it / 3 else it / 3 } + fadeOut(tween(120))) using
+                        SizeTransform(clip = false)
+                },
+                label = "life",
+            ) { life ->
+                Text(
+                    text = if (life < 0) "−${-life}" else life.toString(),
+                    color = Color.White,
+                    fontSize = lifeSize,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = (-0.02).em,
+                    style = NumberStyle,
+                )
+            }
+            if (sideTaps) {
+                Spacer(Modifier.width(16.dp))
+                Glyph("+")
+            }
         }
 
         Text(
@@ -274,8 +300,8 @@ private fun LifeView(
             fontWeight = FontWeight.SemiBold,
             style = NumberStyle,
             modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 14.dp)
+                .align(if (badgesAtEnd) Alignment.CenterStart else Alignment.CenterEnd)
+                .padding(start = if (badgesAtEnd) 14.dp else 0.dp, end = if (badgesAtEnd) 0.dp else 14.dp)
                 .alpha(deltaAlpha)
                 .clip(RoundedCornerShape(50))
                 .background(Color.Black.copy(alpha = 0.25f))
@@ -286,9 +312,12 @@ private fun LifeView(
             state = state,
             seat = seat,
             onPassMarker = onPassMarker,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 12.dp),
+            alignEnd = badgesAtEnd,
+            modifier = if (badgesAtEnd) {
+                Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)
+            } else {
+                Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
+            },
         )
 
         // A panel's own bottom edge always faces the edge of the screen, well clear of the
@@ -326,12 +355,23 @@ private fun StatusPill(text: String, background: Color, color: Color, modifier: 
 
 /**
  * Small badges beside the life total for every counter that is in use. Tapping the monarch or
- * initiative badge offers to pass it to another player.
+ * initiative badge offers to pass it to another player. [alignEnd] lines them up on their right
+ * edge, for badges that sit at the end of the panel.
  */
 @Composable
-private fun CounterBadges(state: GameState, seat: Int, onPassMarker: (Marker) -> Unit, modifier: Modifier = Modifier) {
+private fun CounterBadges(
+    state: GameState,
+    seat: Int,
+    onPassMarker: (Marker) -> Unit,
+    alignEnd: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     val player = state.players[seat]
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(
+        modifier,
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
+    ) {
         Marker.entries.forEach { marker ->
             if (state.holder(marker) == seat) {
                 Badge(marker.label.uppercase(), accent = true, onClick = { onPassMarker(marker) })
