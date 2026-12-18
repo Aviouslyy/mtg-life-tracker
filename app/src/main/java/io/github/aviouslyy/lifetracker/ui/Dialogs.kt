@@ -353,16 +353,24 @@ private fun Wordmark() {
 @Composable
 fun EditPlayerDialog(
     player: Player,
+    sideways: Boolean,
     onSave: (name: String, colorIndex: Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(player.name) }
     var colorIndex by remember { mutableIntStateOf(player.colorIndex) }
     val save = { onSave(name.trim().ifEmpty { player.name }, colorIndex) }
+    // Turned sideways the dialog is wide but short, so the colors fit on one row.
+    val colorsPerRow = if (sideways) PlayerColors.size else 4
 
-    Dialog(onDismissRequest = onDismiss) {
+    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
         BrandSurface {
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(if (sideways) 20.dp else 24.dp),
+                verticalArrangement = Arrangement.spacedBy(if (sideways) 16.dp else 20.dp),
+            ) {
                 Text("PLAYER", color = TextSecondary, style = LabelStyle)
                 OutlinedTextField(
                     value = name,
@@ -379,7 +387,7 @@ fun EditPlayerDialog(
                 )
                 Labeled("Color") {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PlayerColors.indices.chunked(4).forEach { row ->
+                        PlayerColors.indices.chunked(colorsPerRow).forEach { row ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 row.forEach { i ->
                                     ColorSwatch(

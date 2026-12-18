@@ -138,6 +138,7 @@ fun LifeTrackerApp(state: GameState) {
     editing?.let { index ->
         EditPlayerDialog(
             player = state.players[index],
+            sideways = state.sideBySide,
             onSave = { name, colorIndex ->
                 state.updatePlayer(index, name, colorIndex)
                 editing = null
