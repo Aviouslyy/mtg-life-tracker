@@ -1,11 +1,14 @@
 package io.github.aviouslyy.lifetracker.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -17,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.aviouslyy.lifetracker.GameState
@@ -71,8 +75,8 @@ fun SettingsDialog(state: GameState, onDismiss: () -> Unit) {
                         options = TapOrientation.entries,
                         selected = state.tapOrientation,
                         onSelect = state::changeTapOrientation,
-                        label = { it.label },
-                        textStyle = optionStyle,
+                        label = { "${it.label} taps" },
+                        icon = { option, color -> TapOrientationIcon(option, color) },
                     )
                     Text(
                         when (state.tapOrientation) {
@@ -84,6 +88,31 @@ fun SettingsDialog(state: GameState, onDismiss: () -> Unit) {
                     )
                 }
             }
+        }
+    }
+}
+
+/** Shows where the + and − taps sit: + over − for portrait, − | + for landscape. */
+@Composable
+private fun TapOrientationIcon(option: TapOrientation, color: Color) {
+    val style = NumberStyle.copy(fontSize = 16.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
+    val divider = color.copy(alpha = 0.45f)
+    when (option) {
+        TapOrientation.Portrait -> Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
+            Text("+", color = color, style = style)
+            Box(Modifier.width(14.dp).height(1.5.dp).background(divider))
+            Text("−", color = color, style = style)
+        }
+        TapOrientation.Landscape -> Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text("−", color = color, style = style)
+            Box(Modifier.width(1.5.dp).height(16.dp).background(divider))
+            Text("+", color = color, style = style)
         }
     }
 }

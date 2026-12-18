@@ -54,6 +54,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -546,6 +548,8 @@ internal fun <T> Segmented(
     label: (T) -> String = { it.toString() },
     textStyle: TextStyle = NumberStyle.copy(fontSize = 16.sp),
     enabled: Boolean = true,
+    /** Draws an option in place of its [label], which then only names it for accessibility. */
+    icon: (@Composable (option: T, color: Color) -> Unit)? = null,
 ) {
     Row(
         Modifier
@@ -559,21 +563,27 @@ internal fun <T> Segmented(
     ) {
         options.forEach { option ->
             val isSelected = option == selected
+            val color = if (isSelected) OnAccent else Color.White
             Box(
                 Modifier
                     .weight(1f)
                     .height(40.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (isSelected) Accent else Color.Transparent)
-                    .clickable(enabled = enabled) { onSelect(option) },
+                    .clickable(enabled = enabled) { onSelect(option) }
+                    .then(if (icon != null) Modifier.semantics { contentDescription = label(option) } else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = label(option),
-                    color = if (isSelected) OnAccent else Color.White,
-                    fontWeight = FontWeight.SemiBold,
-                    style = textStyle,
-                )
+                if (icon != null) {
+                    icon(option, color)
+                } else {
+                    Text(
+                        text = label(option),
+                        color = color,
+                        fontWeight = FontWeight.SemiBold,
+                        style = textStyle,
+                    )
+                }
             }
         }
     }
