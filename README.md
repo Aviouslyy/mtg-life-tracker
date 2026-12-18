@@ -24,7 +24,7 @@ the MTG life counter a lot of players liked:
   dimmed and marked **OUT**.
 - The game menu opens when the app starts, and **tapping the onyx medallion** in the middle reopens it. In it you can:
   - choose 2–6 players and 20, 30 or 40 starting life, which take effect when you start a new game
-  - roll a d6, a d20 or a die with any number of sides (dN), or flip a coin
+  - roll a d6 or a die with any number of sides (dN), flip a coin, or pick a random player
   - open the **game history**, where quick taps are merged ("−3", not "−1 −1 −1")
   - start a **new game**, which randomly picks who goes first by highlighting that player
 - Close the menu without starting a new game to pick up the saved game where you left off.

@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -89,6 +90,7 @@ private data class RollResult(val id: Int, val text: String)
 fun GameMenuDialog(
     state: GameState,
     onNewGame: (playerCount: Int, startingLife: Int) -> Unit,
+    onPickPlayer: () -> Unit,
     onShowHistory: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -140,7 +142,12 @@ fun GameMenuDialog(
                 Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Wordmark()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { Wordmark() }
+                    RoundIconButton(onClick = onDismiss) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close menu", tint = Color.White, modifier = Modifier.size(22.dp))
+                    }
+                }
                 HorizontalDivider(color = Hairline)
 
                 Labeled("Players") {
@@ -161,9 +168,9 @@ fun GameMenuDialog(
                 Labeled("Random") {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Chip("d6", Modifier.weight(1f)) { randomize(die(6)) }
-                        Chip("d20", Modifier.weight(1f)) { randomize(die(20)) }
                         Chip("dN", Modifier.weight(1f)) { askDieSize = true }
                         Chip("coin", Modifier.weight(1f)) { randomize(Coin) }
+                        Chip("player", Modifier.weight(1f), onClick = onPickPlayer)
                     }
                 }
 

@@ -301,8 +301,9 @@ private fun Toggle(label: String, on: Boolean, modifier: Modifier = Modifier, on
     }
 }
 
+/** A small round icon button, such as the X that closes a sheet or the game menu. */
 @Composable
-private fun RoundIconButton(onClick: () -> Unit, content: @Composable () -> Unit) {
+internal fun RoundIconButton(onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
         Modifier
             .size(36.dp)

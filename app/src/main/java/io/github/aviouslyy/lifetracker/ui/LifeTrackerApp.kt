@@ -55,7 +55,7 @@ fun LifeTrackerApp(state: GameState) {
     }
 
     // Spin the highlight around the table, slowing down until it lands on a random player.
-    fun pickFirstPlayer() {
+    fun pickRandomPlayer() {
         clearHighlight()
         pickJob = scope.launch {
             val count = state.playerCount
@@ -112,7 +112,11 @@ fun LifeTrackerApp(state: GameState) {
             onNewGame = { count, life ->
                 state.newGame(count, life)
                 showMenu = false
-                pickFirstPlayer()
+                pickRandomPlayer()
+            },
+            onPickPlayer = {
+                showMenu = false
+                pickRandomPlayer()
             },
             onShowHistory = {
                 showMenu = false
