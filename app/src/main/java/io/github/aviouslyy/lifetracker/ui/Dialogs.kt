@@ -253,7 +253,7 @@ private fun RollResultDialog(
     }
 }
 
-/** The Onyx mark (a black oval on a white disc) and wordmark. */
+/** The Onyx mark (a polished onyx stone set in a slate disc) and wordmark. */
 @Composable
 private fun Wordmark() {
     Row(verticalAlignment = Alignment.CenterVertically) {

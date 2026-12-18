@@ -1,14 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The onyx oval from ic_mark at launcher scale: the same proportions against the 72-unit visible
-    circle, centered and well inside the 66-unit safe zone. Flat fill only.
+    The set onyx stone from ic_mark at launcher scale: every coordinate is ic_mark's x1.5 about the
+    center, which keeps the bezel (radius 25.2 at its tallest) inside the 66-unit safe zone.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Silver bezel. -->
+    <path android:pathData="M54,28.8 A17.7,25.2 0 1,1 54,79.2 A17.7,25.2 0 1,1 54,28.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="42"
+                android:startY="30"
+                android:endX="66"
+                android:endY="78">
+                <item android:offset="0" android:color="#FFE6E8EC" />
+                <item android:offset="0.55" android:color="#FF8A8E98" />
+                <item android:offset="1" android:color="#FFC9CCD3" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Contact shadow. -->
     <path
-        android:fillColor="#FF09090C"
-        android:pathData="M54,31 A15.75,23 0 1,1 54,77 A15.75,23 0 1,1 54,31 Z" />
+        android:fillColor="#66000000"
+        android:pathData="M54,31.65 A15.9,23.4 0 1,1 54,78.45 A15.9,23.4 0 1,1 54,31.65 Z" />
+
+    <!-- The stone's domed body. -->
+    <path android:pathData="M54,30.75 A15.75,23.25 0 1,1 54,77.25 A15.75,23.25 0 1,1 54,30.75 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="49.5"
+                android:centerY="45"
+                android:gradientRadius="30">
+                <item android:offset="0" android:color="#FF3C3E48" />
+                <item android:offset="0.4" android:color="#FF17181D" />
+                <item android:offset="0.85" android:color="#FF060608" />
+                <item android:offset="1" android:color="#FF020203" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Reflected light along the lower edge. -->
+    <path android:pathData="M38.25,54 A15.75,23.25 0 0,0 69.75,54 A15.75,20.7 0 0,1 38.25,54 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="60"
+                android:endX="54"
+                android:endY="77.25">
+                <item android:offset="0" android:color="#008A93A6" />
+                <item android:offset="1" android:color="#738A93A6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Reflection band along the upper-left contour. -->
+    <path android:pathData="M41.4,57 A12.9,20.4 0 0,1 57,33.9 A22.5,39 0 0,0 41.4,57 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="42.75"
+                android:startY="38.25"
+                android:endX="49.5"
+                android:endY="46.5">
+                <item android:offset="0" android:color="#D9FFFFFF" />
+                <item android:offset="1" android:color="#1AFFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
