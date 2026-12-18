@@ -1,5 +1,6 @@
 package io.github.aviouslyy.lifetracker.ui
 
+import android.content.res.Configuration
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -58,6 +59,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.aviouslyy.lifetracker.GameState
@@ -117,7 +119,6 @@ fun GameMenuDialog(
     if (askDieSize) {
         DieSizeDialog(
             initial = lastDieSize,
-            sideways = state.sideBySide,
             onRoll = { sides ->
                 lastDieSize = sides
                 askDieSize = false
@@ -130,7 +131,6 @@ fun GameMenuDialog(
     randomizer?.let { r ->
         RollResultDialog(
             title = r.title,
-            sideways = state.sideBySide,
             againLabel = r.againLabel,
             result = roll,
             onAgain = {
@@ -146,10 +146,9 @@ fun GameMenuDialog(
         )
     }
 
-    // Side-by-side players read the screen from its left edge, so the menu turns to face them and
-    // splits into two columns to fit the shorter side.
-    val sideways = state.sideBySide
-    val spacing = if (sideways) 16.dp else 20.dp
+    // A landscape screen (side-by-side players) is short, so the menu splits into two columns.
+    val landscape = isLandscape()
+    val spacing = if (landscape) 16.dp else 20.dp
 
     val settings = @Composable {
         Labeled("Players") {
@@ -198,12 +197,12 @@ fun GameMenuDialog(
         }
     }
 
-    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
             Column(
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(if (sideways) 20.dp else 24.dp),
+                    .padding(if (landscape) 20.dp else 24.dp),
                 verticalArrangement = Arrangement.spacedBy(spacing),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -214,7 +213,7 @@ fun GameMenuDialog(
                 }
                 HorizontalDivider(color = Hairline)
 
-                if (sideways) {
+                if (landscape) {
                     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing)) { settings() }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing)) { actions() }
@@ -228,14 +227,17 @@ fun GameMenuDialog(
     }
 }
 
+/** True when the screen is wider than it is tall, as it is for side-by-side players. */
+@Composable
+private fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
 /**
- * A dialog that, when [sideways], is drawn turned 90 degrees to read from the screen's left edge, the
- * way a landscape screen would for side-by-side players. The app itself stays locked to portrait, so
- * the player panels behind it don't move.
+ * The app's dialog. On a landscape screen it may grow wider than the platform's default dialog, so
+ * the game menu can lay out in two columns.
  */
 @Composable
-private fun BrandDialog(sideways: Boolean, onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    if (!sideways) {
+private fun BrandDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    if (!isLandscape()) {
         Dialog(onDismissRequest = onDismiss, content = content)
         return
     }
@@ -249,7 +251,6 @@ private fun BrandDialog(sideways: Boolean, onDismiss: () -> Unit, content: @Comp
             )
             Box(
                 Modifier
-                    .rotateLayout(90)
                     .padding(24.dp)
                     .widthIn(max = 640.dp)
             ) { content() }
@@ -259,12 +260,12 @@ private fun BrandDialog(sideways: Boolean, onDismiss: () -> Unit, content: @Comp
 
 /** Asks how many sides the die has, then hands back that number to roll. */
 @Composable
-private fun DieSizeDialog(initial: Int, sideways: Boolean, onRoll: (sides: Int) -> Unit, onDismiss: () -> Unit) {
+private fun DieSizeDialog(initial: Int, onRoll: (sides: Int) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(initial.toString()) }
     val sides = text.toIntOrNull()?.takeIf { it in MIN_DIE_SIZE..MAX_DIE_SIZE }
     val roll = { sides?.let(onRoll) }
 
-    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text("DIE SIZE", color = TextSecondary, style = LabelStyle)
@@ -296,13 +297,12 @@ private fun DieSizeDialog(initial: Int, sideways: Boolean, onRoll: (sides: Int) 
 @Composable
 private fun RollResultDialog(
     title: String,
-    sideways: Boolean,
     againLabel: String,
     result: RollResult,
     onAgain: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text(title.uppercase(), color = TextSecondary, style = LabelStyle)
@@ -353,23 +353,23 @@ private fun Wordmark() {
 @Composable
 fun EditPlayerDialog(
     player: Player,
-    sideways: Boolean,
     onSave: (name: String, colorIndex: Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(player.name) }
     var colorIndex by remember { mutableIntStateOf(player.colorIndex) }
     val save = { onSave(name.trim().ifEmpty { player.name }, colorIndex) }
-    // Turned sideways the dialog is wide but short, so the colors fit on one row.
-    val colorsPerRow = if (sideways) PlayerColors.size else 4
+    // A landscape screen is wide but short, so the colors fit on one row.
+    val landscape = isLandscape()
+    val colorsPerRow = if (landscape) PlayerColors.size else 4
 
-    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
             Column(
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(if (sideways) 20.dp else 24.dp),
-                verticalArrangement = Arrangement.spacedBy(if (sideways) 16.dp else 20.dp),
+                    .padding(if (landscape) 20.dp else 24.dp),
+                verticalArrangement = Arrangement.spacedBy(if (landscape) 16.dp else 20.dp),
             ) {
                 Text("PLAYER", color = TextSecondary, style = LabelStyle)
                 OutlinedTextField(
@@ -439,8 +439,8 @@ private fun ColorSwatch(option: PlayerColor, selected: Boolean, onClick: () -> U
 }
 
 @Composable
-fun HistoryDialog(state: GameState, sideways: Boolean, onDismiss: () -> Unit) {
-    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
+fun HistoryDialog(state: GameState, onDismiss: () -> Unit) {
+    BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
             Column(Modifier.padding(vertical = 24.dp)) {
                 Text(
@@ -457,7 +457,7 @@ fun HistoryDialog(state: GameState, sideways: Boolean, onDismiss: () -> Unit) {
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                     )
                 } else {
-                    // Shrinks to leave room for the Close button when turned sideways on a short side.
+                    // Shrinks to leave room for the Close button on a short landscape screen.
                     LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 460.dp)) {
                         items(state.history.asReversed()) { entry -> HistoryRow(state, entry) }
                     }

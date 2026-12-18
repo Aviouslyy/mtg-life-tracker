@@ -32,9 +32,8 @@ the MTG life counter a lot of players liked:
 - Close the menu without starting a new game to pick up the saved game where you left off.
 
 Panels turn to face each player: with two players head-to-head the top panel is upside down, side-by-side
-both panels face the same long edge (the medallion turns with them, and the
-menu and player editor open sideways to match), and with three or more
-the phone lies between two rows of players. The screen stays on during a game, and the current game is
+the app turns to landscape with both panels upright (so menus and the keyboard read the same way), and with
+three or more the phone lies between two rows of players. The screen stays on during a game, and the current game is
 saved if you leave the app.
 
 ## Building

@@ -1,10 +1,12 @@
 package io.github.aviouslyy.lifetracker
 
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -22,6 +24,16 @@ class MainActivity : ComponentActivity() {
 
         val state = GameState(getSharedPreferences("game", MODE_PRIVATE))
         setContent {
+            // Side-by-side players lay the phone sideways in front of them, so the app (and with it
+            // the keyboard) turns to landscape; every other layout reads in portrait.
+            val landscape = state.sideBySide
+            LaunchedEffect(landscape) {
+                requestedOrientation = if (landscape) {
+                    ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                }
+            }
             LifeTrackerTheme {
                 LifeTrackerApp(state)
             }

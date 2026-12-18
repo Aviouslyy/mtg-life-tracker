@@ -194,8 +194,8 @@ private fun LifeView(
     onPassMarker: (Marker) -> Unit,
 ) {
     val player = state.players[seat]
-    // Side-by-side, player 2's start edge meets player 1's on the centre line under the medallion,
-    // so their badges swap to the end edge (and the change pill to the start) to stay on the outside.
+    // Side-by-side, player 2's left edge meets player 1's on the centre line under the medallion,
+    // so their badges swap to the right edge (and the change pill to the left) to stay on the outside.
     val badgesAtEnd = state.sideBySide && seat == 1
     val currentOnOpenSheet by rememberUpdatedState(onOpenSheet)
     val deltaAlpha by animateFloatAsState(

@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.aviouslyy.lifetracker.GameState
@@ -97,15 +96,12 @@ fun LifeTrackerApp(state: GameState) {
         }
 
         // The brand medallion (a polished onyx stone set in a slate disc) doubles as the menu button.
-        // It sits in the middle of the screen; side-by-side it turns to face the players.
-        val sideBySide = state.sideBySide
         Image(
             painter = painterResource(R.drawable.ic_mark),
             contentDescription = "Game menu",
             modifier = Modifier
                 .align(Alignment.Center)
                 .size(56.dp)
-                .rotate(if (sideBySide) 90f else 0f)
                 .clip(CircleShape)
                 .clickable { showMenu = true },
         )
@@ -132,13 +128,12 @@ fun LifeTrackerApp(state: GameState) {
     }
 
     if (showHistory) {
-        HistoryDialog(state = state, sideways = state.sideBySide, onDismiss = { showHistory = false })
+        HistoryDialog(state = state, onDismiss = { showHistory = false })
     }
 
     editing?.let { index ->
         EditPlayerDialog(
             player = state.players[index],
-            sideways = state.sideBySide,
             onSave = { name, colorIndex ->
                 state.updatePlayer(index, name, colorIndex)
                 editing = null
@@ -150,8 +145,8 @@ fun LifeTrackerApp(state: GameState) {
 
 /**
  * Two players sit either across from each other (head-to-head: the top panel is upside down) or
- * next to each other (side-by-side: the phone lies sideways in front of them and both panels face
- * its left edge, so player 1, in the top slot, is on their left). With more, the phone lies between
+ * next to each other (side-by-side: the app turns to landscape and the panels sit upright, player 1
+ * on the left). With more, the phone lies between
  * two rows of players, so panels on the left face left and panels on the right face right.
  */
 @Composable
@@ -161,13 +156,15 @@ private fun PlayerGrid(
     panel: @Composable (index: Int, rotation: Int, modifier: Modifier) -> Unit,
 ) {
     if (count == 2) {
-        val (top, bottom) = when (orientation) {
-            Orientation.HeadToHead -> 180 to 0
-            Orientation.SideBySide -> 90 to 90
-        }
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Gap)) {
-            panel(0, top, Modifier.weight(1f).fillMaxWidth())
-            panel(1, bottom, Modifier.weight(1f).fillMaxWidth())
+        when (orientation) {
+            Orientation.HeadToHead -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Gap)) {
+                panel(0, 180, Modifier.weight(1f).fillMaxWidth())
+                panel(1, 0, Modifier.weight(1f).fillMaxWidth())
+            }
+            Orientation.SideBySide -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                panel(0, 0, Modifier.weight(1f).fillMaxHeight())
+                panel(1, 0, Modifier.weight(1f).fillMaxHeight())
+            }
         }
         return
     }

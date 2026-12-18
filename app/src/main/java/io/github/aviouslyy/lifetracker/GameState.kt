@@ -80,7 +80,7 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
     )
         private set
 
-    /** True when two players sit next to each other, so the screen is read sideways from its left edge. */
+    /** True when two players sit next to each other, so the app turns to landscape. */
     val sideBySide: Boolean
         get() = playerCount == 2 && orientation == Orientation.SideBySide
 
