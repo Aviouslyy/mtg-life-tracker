@@ -240,7 +240,7 @@ private fun LifeView(
         // The status pill takes the place of the "−" hint below the total.
         when {
             highlight == Highlight.Chosen ->
-                StatusPill("GOES FIRST", background = Accent, color = OnAccent, modifier = Modifier.offset(y = glyphOffset))
+                StatusPill("", background = Accent, color = OnAccent, modifier = Modifier.offset(y = glyphOffset))
             eliminated ->
                 StatusPill("OUT", background = Color.Black.copy(alpha = 0.35f), color = Color.White, modifier = Modifier.offset(y = glyphOffset))
             else -> Glyph("−", Modifier.offset(y = glyphOffset))
