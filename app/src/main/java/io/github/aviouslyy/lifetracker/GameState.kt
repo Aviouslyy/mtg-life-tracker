@@ -20,6 +20,15 @@ enum class Counter(val label: String, val short: String) {
     Storm("Storm", "Storm"),
 }
 
+/** How a two-player game is laid out. Games with more players always use two facing rows. */
+enum class Orientation(val label: String) {
+    /** The players sit across from each other, so the two panels mirror each other. */
+    HeadToHead("Head-to-head"),
+
+    /** The players sit next to each other, so both panels face the same long edge of the phone. */
+    SideBySide("Side-by-side"),
+}
+
 /** Designations held by one player at a time, which pass between players during the game. */
 enum class Marker(val label: String) {
     Monarch("Monarch"),
@@ -63,6 +72,12 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         private set
 
     var startingLife by mutableIntStateOf(prefs.getInt(KEY_START, 20))
+        private set
+
+    /** Only used with two players; kept for more so it comes back when switching to two again. */
+    var orientation by mutableStateOf(
+        runCatching { Orientation.valueOf(prefs.getString(KEY_ORIENTATION, null)!!) }.getOrDefault(Orientation.HeadToHead)
+    )
         private set
 
     /** Seat of the player who is the monarch, if anyone. */
@@ -152,10 +167,15 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         save()
     }
 
-    /** Starts a fresh game, optionally with a new player count and starting life. */
-    fun newGame(playerCount: Int = this.playerCount, startingLife: Int = this.startingLife) {
+    /** Starts a fresh game, optionally with a new player count, starting life and two-player orientation. */
+    fun newGame(
+        playerCount: Int = this.playerCount,
+        startingLife: Int = this.startingLife,
+        orientation: Orientation = this.orientation,
+    ) {
         this.playerCount = playerCount.coerceIn(MIN_PLAYERS, MAX_PLAYERS)
         this.startingLife = startingLife
+        this.orientation = orientation
         for (i in players.indices) {
             players[i] = players[i].copy(
                 life = startingLife,
@@ -233,6 +253,7 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         prefs.edit {
             putInt(KEY_COUNT, playerCount)
             putInt(KEY_START, startingLife)
+            putString(KEY_ORIENTATION, orientation.name)
             putInt(KEY_MONARCH, monarch ?: -1)
             putInt(KEY_INITIATIVE, initiative ?: -1)
             putLong(KEY_STARTED_AT, startedAt)
@@ -262,6 +283,7 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         private const val KIND_COMMANDER = "cmd:"
         private const val KEY_COUNT = "player_count"
         private const val KEY_START = "starting_life"
+        private const val KEY_ORIENTATION = "orientation"
         private const val KEY_MONARCH = "monarch"
         private const val KEY_INITIATIVE = "initiative"
         private const val KEY_STARTED_AT = "started_at"

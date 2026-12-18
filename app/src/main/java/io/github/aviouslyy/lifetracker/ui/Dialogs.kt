@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.github.aviouslyy.lifetracker.GameState
 import io.github.aviouslyy.lifetracker.HistoryEntry
+import io.github.aviouslyy.lifetracker.Orientation
 import io.github.aviouslyy.lifetracker.Player
 import io.github.aviouslyy.lifetracker.R
 import kotlin.random.Random
@@ -89,7 +91,7 @@ private data class RollResult(val id: Int, val text: String)
 @Composable
 fun GameMenuDialog(
     state: GameState,
-    onNewGame: (playerCount: Int, startingLife: Int) -> Unit,
+    onNewGame: (playerCount: Int, startingLife: Int, orientation: Orientation) -> Unit,
     onPickPlayer: () -> Unit,
     onShowHistory: () -> Unit,
     onDismiss: () -> Unit,
@@ -97,6 +99,7 @@ fun GameMenuDialog(
     // Settings only take effect on NEW GAME; dismissing the menu discards them.
     var pendingCount by remember { mutableIntStateOf(state.playerCount) }
     var pendingLife by remember { mutableIntStateOf(state.startingLife) }
+    var pendingOrientation by remember { mutableStateOf(state.orientation) }
     var randomizer by remember { mutableStateOf<Randomizer?>(null) }
     var roll by remember { mutableStateOf(RollResult(0, "")) }
     fun randomize(r: Randomizer) {
@@ -157,6 +160,19 @@ fun GameMenuDialog(
                         onSelect = { pendingCount = it },
                     )
                 }
+                // Only two players can choose how they sit; more always use two facing rows.
+                // TODO: replace the text with icons.
+                if (pendingCount == 2) {
+                    Labeled("Orientation") {
+                        Segmented(
+                            options = Orientation.entries,
+                            selected = pendingOrientation,
+                            onSelect = { pendingOrientation = it },
+                            label = { it.label },
+                            textStyle = LabelStyle.copy(fontSize = 14.sp, letterSpacing = 0.3.sp),
+                        )
+                    }
+                }
                 Labeled("Starting life") {
                     Segmented(
                         options = StartingLifeOptions,
@@ -176,7 +192,7 @@ fun GameMenuDialog(
 
                 Chip("Game History", Modifier.fillMaxWidth(), onClick = onShowHistory)
 
-                Button(onClick = { onNewGame(pendingCount, pendingLife) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Button(onClick = { onNewGame(pendingCount, pendingLife, pendingOrientation) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                     Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
                 }
             }
@@ -459,7 +475,13 @@ private fun Labeled(label: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Segmented(options: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+private fun <T> Segmented(
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: (T) -> String = { it.toString() },
+    textStyle: TextStyle = NumberStyle.copy(fontSize = 16.sp),
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -481,11 +503,10 @@ private fun Segmented(options: List<Int>, selected: Int, onSelect: (Int) -> Unit
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = option.toString(),
+                    text = label(option),
                     color = if (isSelected) OnAccent else Color.White,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    style = NumberStyle,
+                    style = textStyle,
                 )
             }
         }

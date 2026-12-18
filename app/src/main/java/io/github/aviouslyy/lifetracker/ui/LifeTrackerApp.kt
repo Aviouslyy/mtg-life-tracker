@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.aviouslyy.lifetracker.GameState
+import io.github.aviouslyy.lifetracker.Orientation
 import io.github.aviouslyy.lifetracker.R
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -79,7 +80,7 @@ fun LifeTrackerApp(state: GameState) {
             .windowInsetsPadding(WindowInsets.displayCutout)
             .padding(Gap)
     ) {
-        PlayerGrid(state.playerCount) { index, rotation, modifier ->
+        PlayerGrid(state.playerCount, state.orientation) { index, rotation, modifier ->
             PlayerPanel(
                 state = state,
                 seat = index,
@@ -95,11 +96,14 @@ fun LifeTrackerApp(state: GameState) {
         }
 
         // The brand medallion (a polished onyx stone set in a slate disc) doubles as the menu button.
+        // Side-by-side panels keep their badges and change pill along the centre line, so there it
+        // moves to the far edge of the table, between the two panels' top corners.
+        val sideBySide = state.playerCount == 2 && state.orientation == Orientation.SideBySide
         Image(
             painter = painterResource(R.drawable.ic_mark),
             contentDescription = "Game menu",
             modifier = Modifier
-                .align(Alignment.Center)
+                .align(if (sideBySide) Alignment.CenterEnd else Alignment.Center)
                 .size(56.dp)
                 .clip(CircleShape)
                 .clickable { showMenu = true },
@@ -109,8 +113,8 @@ fun LifeTrackerApp(state: GameState) {
     if (showMenu) {
         GameMenuDialog(
             state = state,
-            onNewGame = { count, life ->
-                state.newGame(count, life)
+            onNewGame = { count, life, orientation ->
+                state.newGame(count, life, orientation)
                 showMenu = false
                 pickRandomPlayer()
             },
@@ -143,18 +147,25 @@ fun LifeTrackerApp(state: GameState) {
 }
 
 /**
- * Two players sit across from each other. With more, the phone lies between two rows of players,
- * so panels on the left face left and panels on the right face right.
+ * Two players sit either across from each other (head-to-head: the top panel is upside down) or
+ * next to each other (side-by-side: the phone lies sideways in front of them and both panels face
+ * its left edge, so player 1, in the top slot, is on their left). With more, the phone lies between
+ * two rows of players, so panels on the left face left and panels on the right face right.
  */
 @Composable
 private fun PlayerGrid(
     count: Int,
+    orientation: Orientation,
     panel: @Composable (index: Int, rotation: Int, modifier: Modifier) -> Unit,
 ) {
     if (count == 2) {
+        val (top, bottom) = when (orientation) {
+            Orientation.HeadToHead -> 180 to 0
+            Orientation.SideBySide -> 90 to 90
+        }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Gap)) {
-            panel(0, 180, Modifier.weight(1f).fillMaxWidth())
-            panel(1, 0, Modifier.weight(1f).fillMaxWidth())
+            panel(0, top, Modifier.weight(1f).fillMaxWidth())
+            panel(1, bottom, Modifier.weight(1f).fillMaxWidth())
         }
         return
     }
