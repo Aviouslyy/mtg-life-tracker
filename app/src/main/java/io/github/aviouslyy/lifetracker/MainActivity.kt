@@ -24,9 +24,9 @@ class MainActivity : ComponentActivity() {
 
         val state = GameState(getSharedPreferences("game", MODE_PRIVATE))
         setContent {
-            // Side-by-side players lay the phone sideways in front of them, so the app (and with it
+            // Players sitting side by side lay the phone sideways in front of them, so the app (and with it
             // the keyboard) turns to landscape; every other layout reads in portrait.
-            val landscape = state.sideBySide
+            val landscape = state.landscape
             LaunchedEffect(landscape) {
                 requestedOrientation = if (landscape) {
                     ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE

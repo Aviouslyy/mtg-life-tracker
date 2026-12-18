@@ -110,8 +110,8 @@ fun LifeTrackerApp(state: GameState) {
     if (showMenu) {
         GameMenuDialog(
             state = state,
-            onNewGame = { count, life, orientation ->
-                state.newGame(count, life, orientation)
+            onNewGame = { count, life ->
+                state.newGame(count, life)
                 showMenu = false
                 pickRandomPlayer()
             },
@@ -144,8 +144,8 @@ fun LifeTrackerApp(state: GameState) {
 }
 
 /**
- * Two players sit either across from each other (head-to-head: the top panel is upside down) or
- * next to each other (side-by-side: the app turns to landscape and the panels sit upright, player 1
+ * Two players sit either across from each other (portrait: the top panel is upside down) or
+ * next to each other (landscape: the app turns to landscape and the panels sit upright, player 1
  * on the left). With more, the phone lies between
  * two rows of players, so panels on the left face left and panels on the right face right.
  */
@@ -157,11 +157,11 @@ private fun PlayerGrid(
 ) {
     if (count == 2) {
         when (orientation) {
-            Orientation.HeadToHead -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Gap)) {
+            Orientation.Portrait -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Gap)) {
                 panel(0, 180, Modifier.weight(1f).fillMaxWidth())
                 panel(1, 0, Modifier.weight(1f).fillMaxWidth())
             }
-            Orientation.SideBySide -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+            Orientation.Landscape -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
                 panel(0, 0, Modifier.weight(1f).fillMaxHeight())
                 panel(1, 0, Modifier.weight(1f).fillMaxHeight())
             }

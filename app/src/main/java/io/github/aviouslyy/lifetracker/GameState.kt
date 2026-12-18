@@ -23,10 +23,19 @@ enum class Counter(val label: String, val short: String) {
 /** How a two-player game is laid out. Games with more players always use two facing rows. */
 enum class Orientation(val label: String) {
     /** The players sit across from each other, so the two panels mirror each other. */
-    HeadToHead("Head-to-head"),
+    Portrait("Portrait"),
 
-    /** The players sit next to each other, so both panels face the same long edge of the phone. */
-    SideBySide("Side-by-side"),
+    /** The players sit next to each other, so the app turns to landscape with both panels upright. */
+    Landscape("Landscape"),
+}
+
+/** Where on a player's panel to tap to change their life. */
+enum class TapOrientation(val label: String) {
+    /** Tap the top half to gain life, the bottom half to lose it. */
+    Portrait("Portrait"),
+
+    /** Tap the right half to gain life, the left half to lose it. */
+    Landscape("Landscape"),
 }
 
 /** Designations held by one player at a time, which pass between players during the game. */
@@ -75,14 +84,18 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         private set
 
     /** Only used with two players; kept for more so it comes back when switching to two again. */
-    var orientation by mutableStateOf(
-        runCatching { Orientation.valueOf(prefs.getString(KEY_ORIENTATION, null)!!) }.getOrDefault(Orientation.HeadToHead)
-    )
+    var orientation by mutableStateOf(loadOrientation())
         private set
 
     /** True when two players sit next to each other, so the app turns to landscape. */
-    val sideBySide: Boolean
-        get() = playerCount == 2 && orientation == Orientation.SideBySide
+    val landscape: Boolean
+        get() = playerCount == 2 && orientation == Orientation.Landscape
+
+    /** A setting for every player and game, not part of the game itself. */
+    var tapOrientation by mutableStateOf(
+        TapOrientation.entries.firstOrNull { it.name == prefs.getString(KEY_TAP_ORIENTATION, null) } ?: TapOrientation.Portrait
+    )
+        private set
 
     /** Seat of the player who is the monarch, if anyone. */
     var monarch by mutableStateOf(prefs.getInt(KEY_MONARCH, -1).takeIf { it >= 0 })
@@ -171,15 +184,24 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         save()
     }
 
-    /** Starts a fresh game, optionally with a new player count, starting life and two-player orientation. */
+    /** Lays out a two-player game differently; takes effect at once and keeps the game going. */
+    fun changeOrientation(orientation: Orientation) {
+        this.orientation = orientation
+        save()
+    }
+
+    fun changeTapOrientation(tapOrientation: TapOrientation) {
+        this.tapOrientation = tapOrientation
+        save()
+    }
+
+    /** Starts a fresh game, optionally with a new player count and starting life. */
     fun newGame(
         playerCount: Int = this.playerCount,
         startingLife: Int = this.startingLife,
-        orientation: Orientation = this.orientation,
     ) {
         this.playerCount = playerCount.coerceIn(MIN_PLAYERS, MAX_PLAYERS)
         this.startingLife = startingLife
-        this.orientation = orientation
         for (i in players.indices) {
             players[i] = players[i].copy(
                 life = startingLife,
@@ -247,6 +269,13 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         }
     }.getOrDefault(emptyList())
 
+    private fun loadOrientation(): Orientation = when (val saved = prefs.getString(KEY_ORIENTATION, null)) {
+        // Saved before the orientations were renamed.
+        "HeadToHead" -> Orientation.Portrait
+        "SideBySide" -> Orientation.Landscape
+        else -> Orientation.entries.firstOrNull { it.name == saved } ?: Orientation.Portrait
+    }
+
     private fun save() {
         val historyJson = JSONArray()
         history.forEach { e ->
@@ -258,6 +287,7 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
             putInt(KEY_COUNT, playerCount)
             putInt(KEY_START, startingLife)
             putString(KEY_ORIENTATION, orientation.name)
+            putString(KEY_TAP_ORIENTATION, tapOrientation.name)
             putInt(KEY_MONARCH, monarch ?: -1)
             putInt(KEY_INITIATIVE, initiative ?: -1)
             putLong(KEY_STARTED_AT, startedAt)
@@ -288,6 +318,7 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         private const val KEY_COUNT = "player_count"
         private const val KEY_START = "starting_life"
         private const val KEY_ORIENTATION = "orientation"
+        private const val KEY_TAP_ORIENTATION = "tap_orientation"
         private const val KEY_MONARCH = "monarch"
         private const val KEY_INITIATIVE = "initiative"
         private const val KEY_STARTED_AT = "started_at"
