@@ -1,17 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The Onyx mark: a polished oval of black onyx, standing upright on a white disc. Flat fills only.
-    ic_launcher_foreground and ic_launcher_monochrome draw the same oval at launcher scale.
+    The Onyx mark: a polished black onyx cabochon set upright in a slate disc.
+    Layers, back to front: lit outer rim, slate disc, silver bezel, contact shadow, the stone's
+    domed body, a reflected rim light along its lower edge, and a curved reflection band along its
+    upper-left contour (the light comes from the upper left throughout).
+    ic_launcher_background / ic_launcher_foreground draw the same mark at launcher scale (x1.5).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="32dp"
     android:height="32dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
+
+    <!-- Outer rim: a thin lit edge that separates the disc from the dark app background. -->
+    <path android:pathData="M24,0 A24,24 0 1,1 24,48 A24,24 0 1,1 24,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="10"
+                android:startY="4"
+                android:endX="38"
+                android:endY="44">
+                <item android:offset="0" android:color="#FFB8C0CC" />
+                <item android:offset="0.5" android:color="#FF5A6270" />
+                <item android:offset="1" android:color="#FF2A2F37" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Slate disc, lit from the upper left. -->
+    <path android:pathData="M24,1.2 A22.8,22.8 0 1,1 24,46.8 A22.8,22.8 0 1,1 24,1.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="16"
+                android:centerY="11"
+                android:gradientRadius="42">
+                <item android:offset="0" android:color="#FF717B8B" />
+                <item android:offset="0.5" android:color="#FF444C59" />
+                <item android:offset="1" android:color="#FF22272F" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Silver bezel holding the stone: bright where it faces the light. -->
+    <path android:pathData="M24,7.2 A11.8,16.8 0 1,1 24,40.8 A11.8,16.8 0 1,1 24,7.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="16"
+                android:startY="8"
+                android:endX="32"
+                android:endY="40">
+                <item android:offset="0" android:color="#FFE6E8EC" />
+                <item android:offset="0.55" android:color="#FF8A8E98" />
+                <item android:offset="1" android:color="#FFC9CCD3" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Contact shadow just under the stone. -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M24,0 A24,24 0 1,1 24,48 A24,24 0 1,1 24,0 Z" />
-    <path
-        android:fillColor="#FF09090C"
-        android:pathData="M24,8.5 A10.5,15.5 0 1,1 24,39.5 A10.5,15.5 0 1,1 24,8.5 Z" />
+        android:fillColor="#66000000"
+        android:pathData="M24,9.1 A10.6,15.6 0 1,1 24,40.3 A10.6,15.6 0 1,1 24,9.1 Z" />
+
+    <!-- The stone's body: a domed radial falloff from deep charcoal to black. -->
+    <path android:pathData="M24,8.5 A10.5,15.5 0 1,1 24,39.5 A10.5,15.5 0 1,1 24,8.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="21"
+                android:centerY="18"
+                android:gradientRadius="20">
+                <item android:offset="0" android:color="#FF3C3E48" />
+                <item android:offset="0.4" android:color="#FF17181D" />
+                <item android:offset="0.85" android:color="#FF060608" />
+                <item android:offset="1" android:color="#FF020203" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Reflected light: a thin crescent along the lower edge, thickest at the bottom. -->
+    <path android:pathData="M13.5,24 A10.5,15.5 0 0,0 34.5,24 A10.5,13.8 0 0,1 13.5,24 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="24"
+                android:startY="28"
+                android:endX="24"
+                android:endY="39.5">
+                <item android:offset="0" android:color="#008A93A6" />
+                <item android:offset="1" android:color="#738A93A6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Reflection band: a crescent hugging the upper-left contour, brightest at its middle. -->
+    <path android:pathData="M15.6,26 A8.6,13.6 0 0,1 26,10.6 A15,26 0 0,0 15.6,26 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="16.5"
+                android:startY="13.5"
+                android:endX="21"
+                android:endY="19">
+                <item android:offset="0" android:color="#D9FFFFFF" />
+                <item android:offset="1" android:color="#1AFFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

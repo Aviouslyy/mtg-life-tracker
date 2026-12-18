@@ -94,7 +94,7 @@ fun LifeTrackerApp(state: GameState) {
             )
         }
 
-        // The brand medallion (a black onyx oval on a white disc) doubles as the menu button.
+        // The brand medallion (a polished onyx stone set in a slate disc) doubles as the menu button.
         Image(
             painter = painterResource(R.drawable.ic_mark),
             contentDescription = "Game menu",
