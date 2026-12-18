@@ -45,10 +45,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -62,6 +59,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.aviouslyy.lifetracker.Counter
 import io.github.aviouslyy.lifetracker.GameState
+import io.github.aviouslyy.lifetracker.Marker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -73,12 +71,12 @@ private const val DELTA_VISIBLE_MS = 1500L
 
 private val PanelShape = RoundedCornerShape(22.dp)
 
-/** A fine light edge along the top of each panel, like light catching a polished stone. */
-private val EdgeHighlight = Brush.verticalGradient(
-    listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f), Color.Transparent)
-)
-
-private val LifeShadow = Shadow(color = Color.Black.copy(alpha = 0.35f), offset = Offset(0f, 8f), blurRadius = 28f)
+/** What a panel is showing: the life total, the counters sheet, or a picker to pass a [Marker] on. */
+private sealed interface PanelMode {
+    data object Life : PanelMode
+    data object Sheet : PanelMode
+    data class Pass(val marker: Marker) : PanelMode
+}
 
 /**
  * One player's area, modelled on Carbon: tap above the life total to gain 1 and below it to lose 1,
@@ -108,7 +106,7 @@ fun PlayerPanel(
         label = "highlightBorder",
     )
 
-    var sheetOpen by remember(state.gameId) { mutableStateOf(false) }
+    var mode by remember(state.gameId) { mutableStateOf<PanelMode>(PanelMode.Life) }
 
     // Running total of recent life changes ("-3"), hidden shortly after the last one.
     var delta by remember(state.gameId) { mutableIntStateOf(0) }
@@ -137,15 +135,14 @@ fun PlayerPanel(
         modifier
             .rotateLayout(rotation)
             .clip(PanelShape)
-            .background(jewel(player.colorIndex).brush)
+            .background(playerColor(player.colorIndex))
             .drawBehind { if (dim > 0f) drawRect(Color.Black.copy(alpha = dim)) }
-            .border(1.dp, EdgeHighlight, PanelShape)
-            .then(if (borderWidth > 0.dp) Modifier.border(borderWidth, Gold, PanelShape) else Modifier)
+            .then(if (borderWidth > 0.dp) Modifier.border(borderWidth, Accent, PanelShape) else Modifier)
     ) {
         AnimatedContent(
-            targetState = sheetOpen,
+            targetState = mode,
             transitionSpec = {
-                if (targetState) {
+                if (targetState != PanelMode.Life) {
                     (slideInVertically { -it } + fadeIn()) togetherWith fadeOut()
                 } else {
                     fadeIn() togetherWith (slideOutVertically { -it } + fadeOut())
@@ -153,17 +150,22 @@ fun PlayerPanel(
             },
             label = "sheet",
             modifier = Modifier.fillMaxSize(),
-        ) { open ->
-            if (open) {
-                PlayerSheet(
+        ) { current ->
+            when (current) {
+                PanelMode.Sheet -> PlayerSheet(
                     state = state,
                     seat = seat,
                     onLifeChanged = showDelta,
                     onEdit = onEdit,
-                    onClose = { sheetOpen = false },
+                    onClose = { mode = PanelMode.Life },
                 )
-            } else {
-                LifeView(
+                is PanelMode.Pass -> PassMarkerSheet(
+                    state = state,
+                    seat = seat,
+                    marker = current.marker,
+                    onClose = { mode = PanelMode.Life },
+                )
+                PanelMode.Life -> LifeView(
                     state = state,
                     seat = seat,
                     eliminated = eliminated,
@@ -171,7 +173,8 @@ fun PlayerPanel(
                     delta = delta,
                     showDelta = deltaVisible && delta != 0,
                     onLifeChange = changeLife,
-                    onOpenSheet = { sheetOpen = true },
+                    onOpenSheet = { mode = PanelMode.Sheet },
+                    onPassMarker = { mode = PanelMode.Pass(it) },
                 )
             }
         }
@@ -188,6 +191,7 @@ private fun LifeView(
     showDelta: Boolean,
     onLifeChange: (Int) -> Unit,
     onOpenSheet: () -> Unit,
+    onPassMarker: (Marker) -> Unit,
 ) {
     val player = state.players[seat]
     val currentOnOpenSheet by rememberUpdatedState(onOpenSheet)
@@ -236,7 +240,7 @@ private fun LifeView(
         // The status pill takes the place of the "−" hint below the total.
         when {
             highlight == Highlight.Chosen ->
-                StatusPill("GOES FIRST", background = Gold, color = OnGold, modifier = Modifier.offset(y = glyphOffset))
+                StatusPill("GOES FIRST", background = Accent, color = OnAccent, modifier = Modifier.offset(y = glyphOffset))
             eliminated ->
                 StatusPill("OUT", background = Color.Black.copy(alpha = 0.35f), color = Color.White, modifier = Modifier.offset(y = glyphOffset))
             else -> Glyph("−", Modifier.offset(y = glyphOffset))
@@ -259,7 +263,7 @@ private fun LifeView(
                 fontSize = lifeSize,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.02).em,
-                style = NumberStyle.copy(shadow = LifeShadow),
+                style = NumberStyle,
             )
         }
 
@@ -281,6 +285,7 @@ private fun LifeView(
         CounterBadges(
             state = state,
             seat = seat,
+            onPassMarker = onPassMarker,
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .padding(start = 12.dp),
@@ -319,13 +324,20 @@ private fun StatusPill(text: String, background: Color, color: Color, modifier: 
     )
 }
 
-/** Small read-only badges beside the life total for every counter that is in use. */
+/**
+ * Small badges beside the life total for every counter that is in use. Tapping the monarch or
+ * initiative badge offers to pass it to another player.
+ */
 @Composable
-private fun CounterBadges(state: GameState, seat: Int, modifier: Modifier = Modifier) {
+private fun CounterBadges(state: GameState, seat: Int, onPassMarker: (Marker) -> Unit, modifier: Modifier = Modifier) {
     val player = state.players[seat]
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        if (state.monarch == seat) Badge("MONARCH", gold = true)
-        if (player.citysBlessing) Badge("BLESSING", gold = true)
+        Marker.entries.forEach { marker ->
+            if (state.holder(marker) == seat) {
+                Badge(marker.label.uppercase(), accent = true, onClick = { onPassMarker(marker) })
+            }
+        }
+        if (player.citysBlessing) Badge("BLESSING", accent = true)
         Counter.entries.forEach { counter ->
             val value = player.counter(counter)
             if (value > 0) Badge("${counter.short.uppercase()}  $value")
@@ -339,11 +351,12 @@ private fun CounterBadges(state: GameState, seat: Int, modifier: Modifier = Modi
 }
 
 @Composable
-private fun Badge(text: String, dot: Color? = null, gold: Boolean = false) {
+private fun Badge(text: String, dot: Color? = null, accent: Boolean = false, onClick: (() -> Unit)? = null) {
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (gold) Gold else Color.Black.copy(alpha = 0.24f))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .background(if (accent) Accent else Color.Black.copy(alpha = 0.24f))
             .padding(horizontal = 9.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -359,7 +372,7 @@ private fun Badge(text: String, dot: Color? = null, gold: Boolean = false) {
         }
         Text(
             text = text,
-            color = if (gold) OnGold else Color.White,
+            color = if (accent) OnAccent else Color.White,
             style = LabelStyle.copy(fontSize = 10.sp, letterSpacing = 1.2.sp, fontFeatureSettings = "tnum"),
         )
     }

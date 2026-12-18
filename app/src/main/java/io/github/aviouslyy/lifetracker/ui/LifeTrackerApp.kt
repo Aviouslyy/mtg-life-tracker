@@ -2,7 +2,6 @@ package io.github.aviouslyy.lifetracker.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,11 +21,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.aviouslyy.lifetracker.GameState
@@ -40,7 +39,8 @@ private val Gap = 6.dp
 
 @Composable
 fun LifeTrackerApp(state: GameState) {
-    var showMenu by remember { mutableStateOf(false) }
+    // The menu doubles as the game setup screen, so it opens whenever the app starts.
+    var showMenu by rememberSaveable { mutableStateOf(true) }
     var showHistory by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Int?>(null) }
     var highlighted by remember { mutableStateOf<Int?>(null) }
@@ -55,7 +55,7 @@ fun LifeTrackerApp(state: GameState) {
     }
 
     // Spin the highlight around the table, slowing down until it lands on a random player.
-    fun pickFirstPlayer() {
+    fun pickRandomPlayer() {
         clearHighlight()
         pickJob = scope.launch {
             val count = state.playerCount
@@ -94,43 +94,34 @@ fun LifeTrackerApp(state: GameState) {
             )
         }
 
-        // The brand medallion doubles as the menu button.
-        Box(
-            Modifier
+        // The brand medallion (a black onyx oval on a white disc) doubles as the menu button.
+        Image(
+            painter = painterResource(R.drawable.ic_mark),
+            contentDescription = "Game menu",
+            modifier = Modifier
                 .align(Alignment.Center)
                 .size(56.dp)
-                .shadow(12.dp, CircleShape)
                 .clip(CircleShape)
-                .background(Background)
-                .border(1.5.dp, GoldRing, CircleShape)
                 .clickable { showMenu = true },
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_mark),
-                contentDescription = "Game menu",
-                modifier = Modifier.size(width = 26.dp, height = 24.dp),
-            )
-        }
+        )
     }
 
     if (showMenu) {
         GameMenuDialog(
             state = state,
-            onNewGame = {
-                clearHighlight()
-                state.newGame()
+            onNewGame = { count, life ->
+                state.newGame(count, life)
                 showMenu = false
+                pickRandomPlayer()
             },
-            onPickFirstPlayer = {
+            onPickPlayer = {
                 showMenu = false
-                pickFirstPlayer()
+                pickRandomPlayer()
             },
             onShowHistory = {
                 showMenu = false
                 showHistory = true
             },
-            onSettingsChanged = ::clearHighlight,
             onDismiss = { showMenu = false },
         )
     }

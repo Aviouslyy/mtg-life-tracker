@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -48,6 +49,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,7 +62,26 @@ import kotlin.random.Random
 
 private val StartingLifeOptions = listOf(20, 30, 40)
 private const val MAX_NAME_LENGTH = 20
+private const val MIN_DIE_SIZE = 2
+private const val MAX_DIE_SIZE = 1000
+private const val DEFAULT_DIE_SIZE = 6
 private val DialogShape = RoundedCornerShape(28.dp)
+
+/**
+ * A die or coin: what to call it, the button that repeats it, and how to get one result.
+ * [asksSize] marks the dN die, whose repeat button goes back to the size picker.
+ */
+private class Randomizer(
+    val title: String,
+    val againLabel: String,
+    val asksSize: Boolean = false,
+    val draw: () -> String,
+)
+
+private fun die(sides: Int, asksSize: Boolean = false) =
+    Randomizer("d$sides", "Roll again", asksSize) { Random.nextInt(1, sides + 1).toString() }
+
+private val Coin = Randomizer("Coin", "Flip Again") { if (Random.nextBoolean()) "heads" else "tails" }
 
 /** [id] makes a repeated identical result (two 7s in a row) still animate. */
 private data class RollResult(val id: Int, val text: String)
@@ -68,15 +89,51 @@ private data class RollResult(val id: Int, val text: String)
 @Composable
 fun GameMenuDialog(
     state: GameState,
-    onNewGame: () -> Unit,
-    onPickFirstPlayer: () -> Unit,
+    onNewGame: (playerCount: Int, startingLife: Int) -> Unit,
+    onPickPlayer: () -> Unit,
     onShowHistory: () -> Unit,
-    onSettingsChanged: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var roll by remember { mutableStateOf<RollResult?>(null) }
-    fun showRoll(text: String) {
-        roll = RollResult((roll?.id ?: 0) + 1, text)
+    // Settings only take effect on NEW GAME; dismissing the menu discards them.
+    var pendingCount by remember { mutableIntStateOf(state.playerCount) }
+    var pendingLife by remember { mutableIntStateOf(state.startingLife) }
+    var randomizer by remember { mutableStateOf<Randomizer?>(null) }
+    var roll by remember { mutableStateOf(RollResult(0, "")) }
+    fun randomize(r: Randomizer) {
+        randomizer = r
+        roll = RollResult(roll.id + 1, r.draw())
+    }
+    var askDieSize by remember { mutableStateOf(false) }
+    var lastDieSize by remember { mutableIntStateOf(DEFAULT_DIE_SIZE) }
+
+    if (askDieSize) {
+        DieSizeDialog(
+            initial = lastDieSize,
+            onRoll = { sides ->
+                lastDieSize = sides
+                askDieSize = false
+                randomize(die(sides, asksSize = true))
+            },
+            onDismiss = { askDieSize = false },
+        )
+    }
+
+    randomizer?.let { r ->
+        RollResultDialog(
+            title = r.title,
+            againLabel = r.againLabel,
+            result = roll,
+            onAgain = {
+                if (r.asksSize) {
+                    // Back to the size picker, filled in with this size, to roll it again or pick another.
+                    randomizer = null
+                    askDieSize = true
+                } else {
+                    randomize(r)
+                }
+            },
+            onDismiss = { randomizer = null },
+        )
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -85,63 +142,41 @@ fun GameMenuDialog(
                 Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Wordmark()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { Wordmark() }
+                    RoundIconButton(onClick = onDismiss) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close menu", tint = Color.White, modifier = Modifier.size(22.dp))
+                    }
+                }
                 HorizontalDivider(color = Hairline)
 
                 Labeled("Players") {
                     Segmented(
                         options = (GameState.MIN_PLAYERS..GameState.MAX_PLAYERS).toList(),
-                        selected = state.playerCount,
-                        onSelect = {
-                            onSettingsChanged()
-                            state.changePlayerCount(it)
-                        },
+                        selected = pendingCount,
+                        onSelect = { pendingCount = it },
                     )
                 }
                 Labeled("Starting life") {
                     Segmented(
                         options = StartingLifeOptions,
-                        selected = state.startingLife,
-                        onSelect = {
-                            onSettingsChanged()
-                            state.changeStartingLife(it)
-                        },
-                    )
-                    Text(
-                        "Changing either starts a new game.",
-                        fontSize = 12.sp,
-                        color = TextSecondary,
+                        selected = pendingLife,
+                        onSelect = { pendingLife = it },
                     )
                 }
 
                 Labeled("Random") {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Chip("d6", Modifier.weight(1f)) { showRoll("d6 · ${Random.nextInt(1, 7)}") }
-                        Chip("d20", Modifier.weight(1f)) { showRoll("d20 · ${Random.nextInt(1, 21)}") }
-                        Chip("Coin", Modifier.weight(1f)) {
-                            showRoll(if (Random.nextBoolean()) "Heads" else "Tails")
-                        }
+                        Chip("d6", Modifier.weight(1f)) { randomize(die(6)) }
+                        Chip("dN", Modifier.weight(1f)) { askDieSize = true }
+                        Chip("coin", Modifier.weight(1f)) { randomize(Coin) }
+                        Chip("player", Modifier.weight(1f), onClick = onPickPlayer)
                     }
-                    Crossfade(targetState = roll, label = "roll") { result ->
-                        Text(
-                            text = result?.text ?: "",
-                            color = Gold,
-                            fontSize = 30.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.Center,
-                            style = NumberStyle,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(if (result == null) 0.dp else 44.dp)
-                                .padding(top = 6.dp),
-                        )
-                    }
-                    Chip("Pick who goes first", Modifier.fillMaxWidth(), onClick = onPickFirstPlayer)
                 }
 
-                Chip("Game history", Modifier.fillMaxWidth(), onClick = onShowHistory)
+                Chip("Game History", Modifier.fillMaxWidth(), onClick = onShowHistory)
 
-                Button(onClick = onNewGame, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Button(onClick = { onNewGame(pendingCount, pendingLife) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                     Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
                 }
             }
@@ -149,20 +184,89 @@ fun GameMenuDialog(
     }
 }
 
-/** The Onyx gem and wordmark. */
+/** Asks how many sides the die has, then hands back that number to roll. */
+@Composable
+private fun DieSizeDialog(initial: Int, onRoll: (sides: Int) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf(initial.toString()) }
+    val sides = text.toIntOrNull()?.takeIf { it in MIN_DIE_SIZE..MAX_DIE_SIZE }
+    val roll = { sides?.let(onRoll) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        BrandSurface {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Text("DIE SIZE", color = TextSecondary, style = LabelStyle)
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { new -> text = new.filter(Char::isDigit).take(4) },
+                    label = { Text("Sides") },
+                    supportingText = { Text("$MIN_DIE_SIZE–$MAX_DIE_SIZE") },
+                    isError = text.isNotEmpty() && sides == null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { roll() }),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text("Cancel", color = TextSecondary) }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = { roll() }, enabled = sides != null) {
+                        Text("Roll", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Shows a die roll or coin flip, with a button to do it again. */
+@Composable
+private fun RollResultDialog(
+    title: String,
+    againLabel: String,
+    result: RollResult,
+    onAgain: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        BrandSurface {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Text(title.uppercase(), color = TextSecondary, style = LabelStyle)
+                Crossfade(targetState = result, label = "roll") { shown ->
+                    Text(
+                        text = shown.text,
+                        color = Accent,
+                        fontSize = 56.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        style = NumberStyle,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text("Close", color = TextSecondary) }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = onAgain) { Text(againLabel, fontWeight = FontWeight.SemiBold) }
+                }
+            }
+        }
+    }
+}
+
+/** The Onyx mark (a black oval on a white disc) and wordmark. */
 @Composable
 private fun Wordmark() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Image(
             painter = painterResource(R.drawable.ic_mark),
             contentDescription = null,
-            modifier = Modifier.size(width = 30.dp, height = 28.dp),
+            modifier = Modifier.size(32.dp),
         )
         Spacer(Modifier.width(14.dp))
         Column {
             Text(
                 "ONYX",
-                color = Gold,
+                color = Accent,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 7.sp,
@@ -205,7 +309,7 @@ fun EditPlayerDialog(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 row.forEach { i ->
                                     ColorSwatch(
-                                        jewel = PlayerColors[i],
+                                        option = PlayerColors[i],
                                         selected = i == colorIndex,
                                         onClick = { colorIndex = i },
                                         modifier = Modifier.weight(1f),
@@ -226,13 +330,13 @@ fun EditPlayerDialog(
 }
 
 @Composable
-private fun ColorSwatch(jewel: Jewel, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    // A gold ring sits just outside the selected stone.
+private fun ColorSwatch(option: PlayerColor, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // A white ring sits just outside the selected color.
     Box(
         modifier
             .aspectRatio(1f)
             .clip(CircleShape)
-            .then(if (selected) Modifier.border(2.dp, Gold, CircleShape) else Modifier)
+            .then(if (selected) Modifier.border(2.dp, Accent, CircleShape) else Modifier)
             .clickable(onClick = onClick)
             .padding(5.dp),
         contentAlignment = Alignment.Center,
@@ -241,12 +345,12 @@ private fun ColorSwatch(jewel: Jewel, selected: Boolean, onClick: () -> Unit, mo
             Modifier
                 .fillMaxSize()
                 .clip(CircleShape)
-                .background(jewel.brush)
+                .background(option.color)
                 .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {
-                Icon(Icons.Rounded.Check, contentDescription = "${jewel.name}, selected", tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Check, contentDescription = "${option.name}, selected", tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -310,7 +414,7 @@ private fun HistoryRow(state: GameState, entry: HistoryEntry) {
             Modifier
                 .size(10.dp)
                 .clip(CircleShape)
-                .background(jewel(player.colorIndex).brush)
+                .background(playerColor(player.colorIndex))
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -372,13 +476,13 @@ private fun Segmented(options: List<Int>, selected: Int, onSelect: (Int) -> Unit
                     .weight(1f)
                     .height(40.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (isSelected) Gold else Color.Transparent)
+                    .background(if (isSelected) Accent else Color.Transparent)
                     .clickable { onSelect(option) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = option.toString(),
-                    color = if (isSelected) OnGold else Color.White,
+                    color = if (isSelected) OnAccent else Color.White,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,
                     style = NumberStyle,
