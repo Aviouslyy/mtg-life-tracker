@@ -1,12 +1,21 @@
 name: Build APK
 
+# Pull requests into main get a build and a downloadable APK artifact.
+# Merging into main builds again and publishes a GitHub release.
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+# A newer push to a PR cancels its build still running; builds of main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -35,7 +44,7 @@ jobs:
       # Every build of main becomes a release, so
       # .../releases/latest/download/mtg-life-tracker.apk always serves the newest APK.
       - name: Publish release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
