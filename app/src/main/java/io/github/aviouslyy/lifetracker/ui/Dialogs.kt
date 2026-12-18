@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -55,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import io.github.aviouslyy.lifetracker.GameState
 import io.github.aviouslyy.lifetracker.HistoryEntry
 import io.github.aviouslyy.lifetracker.Orientation
@@ -112,6 +117,7 @@ fun GameMenuDialog(
     if (askDieSize) {
         DieSizeDialog(
             initial = lastDieSize,
+            sideways = state.sideBySide,
             onRoll = { sides ->
                 lastDieSize = sides
                 askDieSize = false
@@ -124,6 +130,7 @@ fun GameMenuDialog(
     randomizer?.let { r ->
         RollResultDialog(
             title = r.title,
+            sideways = state.sideBySide,
             againLabel = r.againLabel,
             result = roll,
             onAgain = {
@@ -139,11 +146,65 @@ fun GameMenuDialog(
         )
     }
 
-    Dialog(onDismissRequest = onDismiss) {
+    // Side-by-side players read the screen from its left edge, so the menu turns to face them and
+    // splits into two columns to fit the shorter side.
+    val sideways = state.sideBySide
+    val spacing = if (sideways) 16.dp else 20.dp
+
+    val settings = @Composable {
+        Labeled("Players") {
+            Segmented(
+                options = (GameState.MIN_PLAYERS..GameState.MAX_PLAYERS).toList(),
+                selected = pendingCount,
+                onSelect = { pendingCount = it },
+            )
+        }
+        // Only two players can choose how they sit; more always use two facing rows.
+        // TODO: replace the text with icons.
+        if (pendingCount == 2) {
+            Labeled("Orientation") {
+                Segmented(
+                    options = Orientation.entries,
+                    selected = pendingOrientation,
+                    onSelect = { pendingOrientation = it },
+                    label = { it.label },
+                    textStyle = LabelStyle.copy(fontSize = 14.sp, letterSpacing = 0.3.sp),
+                )
+            }
+        }
+        Labeled("Starting life") {
+            Segmented(
+                options = StartingLifeOptions,
+                selected = pendingLife,
+                onSelect = { pendingLife = it },
+            )
+        }
+    }
+
+    val actions = @Composable {
+        Labeled("Random") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("d6", Modifier.weight(1f)) { randomize(die(6)) }
+                Chip("dN", Modifier.weight(1f)) { askDieSize = true }
+                Chip("coin", Modifier.weight(1f)) { randomize(Coin) }
+                Chip("player", Modifier.weight(1f), onClick = onPickPlayer)
+            }
+        }
+
+        Chip("Game History", Modifier.fillMaxWidth(), onClick = onShowHistory)
+
+        Button(onClick = { onNewGame(pendingCount, pendingLife, pendingOrientation) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+        }
+    }
+
+    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
         BrandSurface {
             Column(
-                Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(if (sideways) 20.dp else 24.dp),
+                verticalArrangement = Arrangement.spacedBy(spacing),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { Wordmark() }
@@ -153,61 +214,57 @@ fun GameMenuDialog(
                 }
                 HorizontalDivider(color = Hairline)
 
-                Labeled("Players") {
-                    Segmented(
-                        options = (GameState.MIN_PLAYERS..GameState.MAX_PLAYERS).toList(),
-                        selected = pendingCount,
-                        onSelect = { pendingCount = it },
-                    )
-                }
-                // Only two players can choose how they sit; more always use two facing rows.
-                // TODO: replace the text with icons.
-                if (pendingCount == 2) {
-                    Labeled("Orientation") {
-                        Segmented(
-                            options = Orientation.entries,
-                            selected = pendingOrientation,
-                            onSelect = { pendingOrientation = it },
-                            label = { it.label },
-                            textStyle = LabelStyle.copy(fontSize = 14.sp, letterSpacing = 0.3.sp),
-                        )
+                if (sideways) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing)) { settings() }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing)) { actions() }
                     }
-                }
-                Labeled("Starting life") {
-                    Segmented(
-                        options = StartingLifeOptions,
-                        selected = pendingLife,
-                        onSelect = { pendingLife = it },
-                    )
-                }
-
-                Labeled("Random") {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Chip("d6", Modifier.weight(1f)) { randomize(die(6)) }
-                        Chip("dN", Modifier.weight(1f)) { askDieSize = true }
-                        Chip("coin", Modifier.weight(1f)) { randomize(Coin) }
-                        Chip("player", Modifier.weight(1f), onClick = onPickPlayer)
-                    }
-                }
-
-                Chip("Game History", Modifier.fillMaxWidth(), onClick = onShowHistory)
-
-                Button(onClick = { onNewGame(pendingCount, pendingLife, pendingOrientation) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                } else {
+                    settings()
+                    actions()
                 }
             }
         }
     }
 }
 
+/**
+ * A dialog that, when [sideways], is drawn turned 90 degrees to read from the screen's left edge, the
+ * way a landscape screen would for side-by-side players. The app itself stays locked to portrait, so
+ * the player panels behind it don't move.
+ */
+@Composable
+private fun BrandDialog(sideways: Boolean, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    if (!sideways) {
+        Dialog(onDismissRequest = onDismiss, content = content)
+        return
+    }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            // The dialog window fills the screen here, so tapping the backdrop has to close it by hand.
+            Spacer(
+                Modifier
+                    .fillMaxSize()
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
+            )
+            Box(
+                Modifier
+                    .rotateLayout(90)
+                    .padding(24.dp)
+                    .widthIn(max = 640.dp)
+            ) { content() }
+        }
+    }
+}
+
 /** Asks how many sides the die has, then hands back that number to roll. */
 @Composable
-private fun DieSizeDialog(initial: Int, onRoll: (sides: Int) -> Unit, onDismiss: () -> Unit) {
+private fun DieSizeDialog(initial: Int, sideways: Boolean, onRoll: (sides: Int) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(initial.toString()) }
     val sides = text.toIntOrNull()?.takeIf { it in MIN_DIE_SIZE..MAX_DIE_SIZE }
     val roll = { sides?.let(onRoll) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
         BrandSurface {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text("DIE SIZE", color = TextSecondary, style = LabelStyle)
@@ -239,12 +296,13 @@ private fun DieSizeDialog(initial: Int, onRoll: (sides: Int) -> Unit, onDismiss:
 @Composable
 private fun RollResultDialog(
     title: String,
+    sideways: Boolean,
     againLabel: String,
     result: RollResult,
     onAgain: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismiss) {
+    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
         BrandSurface {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text(title.uppercase(), color = TextSecondary, style = LabelStyle)
@@ -373,8 +431,8 @@ private fun ColorSwatch(option: PlayerColor, selected: Boolean, onClick: () -> U
 }
 
 @Composable
-fun HistoryDialog(state: GameState, onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
+fun HistoryDialog(state: GameState, sideways: Boolean, onDismiss: () -> Unit) {
+    BrandDialog(sideways = sideways, onDismiss = onDismiss) {
         BrandSurface {
             Column(Modifier.padding(vertical = 24.dp)) {
                 Text(
@@ -391,7 +449,8 @@ fun HistoryDialog(state: GameState, onDismiss: () -> Unit) {
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                     )
                 } else {
-                    LazyColumn(Modifier.heightIn(max = 460.dp)) {
+                    // Shrinks to leave room for the Close button when turned sideways on a short side.
+                    LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 460.dp)) {
                         items(state.history.asReversed()) { entry -> HistoryRow(state, entry) }
                     }
                 }

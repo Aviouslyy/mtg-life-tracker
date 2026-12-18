@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.aviouslyy.lifetracker.GameState
@@ -97,14 +98,15 @@ fun LifeTrackerApp(state: GameState) {
 
         // The brand medallion (a polished onyx stone set in a slate disc) doubles as the menu button.
         // Side-by-side panels keep their badges and change pill along the centre line, so there it
-        // moves to the far edge of the table, between the two panels' top corners.
-        val sideBySide = state.playerCount == 2 && state.orientation == Orientation.SideBySide
+        // moves to the far edge of the table, between the two panels' top corners, and turns with them.
+        val sideBySide = state.sideBySide
         Image(
             painter = painterResource(R.drawable.ic_mark),
             contentDescription = "Game menu",
             modifier = Modifier
                 .align(if (sideBySide) Alignment.CenterEnd else Alignment.Center)
                 .size(56.dp)
+                .rotate(if (sideBySide) 90f else 0f)
                 .clip(CircleShape)
                 .clickable { showMenu = true },
         )
@@ -131,7 +133,7 @@ fun LifeTrackerApp(state: GameState) {
     }
 
     if (showHistory) {
-        HistoryDialog(state = state, onDismiss = { showHistory = false })
+        HistoryDialog(state = state, sideways = state.sideBySide, onDismiss = { showHistory = false })
     }
 
     editing?.let { index ->

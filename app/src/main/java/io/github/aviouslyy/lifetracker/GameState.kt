@@ -80,6 +80,10 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
     )
         private set
 
+    /** True when two players sit next to each other, so the screen is read sideways from its left edge. */
+    val sideBySide: Boolean
+        get() = playerCount == 2 && orientation == Orientation.SideBySide
+
     /** Seat of the player who is the monarch, if anyone. */
     var monarch by mutableStateOf(prefs.getInt(KEY_MONARCH, -1).takeIf { it >= 0 })
         private set
