@@ -228,18 +228,19 @@ fun GameMenuDialog(
 internal fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
 /**
- * The app's dialog. On a landscape screen it may grow wider than the platform's default dialog, so
- * the game menu can lay out in two columns.
+ * The app's dialog. On a landscape screen it may grow wider than a portrait one, so the game menu can
+ * lay out in two columns.
+ *
+ * It is the same dialog in both orientations, so turning the screen only resizes it. Swapping in a
+ * different dialog would close and reopen it, and a reopened menu would cover any dialog it had
+ * opened, such as settings.
  */
 @Composable
 internal fun BrandDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    if (!isLandscape()) {
-        Dialog(onDismissRequest = onDismiss, content = content)
-        return
-    }
+    val maxWidth = if (isLandscape()) 640.dp else 560.dp
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            // The dialog window fills the screen here, so tapping the backdrop has to close it by hand.
+            // The dialog window fills the screen, so tapping the backdrop has to close it by hand.
             Spacer(
                 Modifier
                     .fillMaxSize()
@@ -248,7 +249,7 @@ internal fun BrandDialog(onDismiss: () -> Unit, content: @Composable () -> Unit)
             Box(
                 Modifier
                     .padding(24.dp)
-                    .widthIn(max = 640.dp)
+                    .widthIn(max = maxWidth)
             ) { content() }
         }
     }
