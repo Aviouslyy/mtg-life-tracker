@@ -20,6 +20,12 @@ enum class Counter(val label: String, val short: String) {
     Storm("Storm", "Storm"),
 }
 
+/** Designations held by one player at a time, which pass between players during the game. */
+enum class Marker(val label: String) {
+    Monarch("Monarch"),
+    Initiative("Initiative"),
+}
+
 data class Player(
     val name: String,
     val life: Int,
@@ -118,14 +124,22 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         return -applied
     }
 
-    fun toggleMonarch(seat: Int) {
-        monarch = if (monarch == seat) null else seat
+    fun holder(marker: Marker): Int? = when (marker) {
+        Marker.Monarch -> monarch
+        Marker.Initiative -> initiative
+    }
+
+    /** Hands [marker] to [seat], taking it from whoever had it; null means nobody has it. */
+    fun giveMarker(marker: Marker, seat: Int?) {
+        when (marker) {
+            Marker.Monarch -> monarch = seat
+            Marker.Initiative -> initiative = seat
+        }
         save()
     }
 
-    fun toggleInitiative(seat: Int) {
-        initiative = if (initiative == seat) null else seat
-        save()
+    fun toggleMarker(marker: Marker, seat: Int) {
+        giveMarker(marker, if (holder(marker) == seat) null else seat)
     }
 
     fun toggleCitysBlessing(seat: Int) {
