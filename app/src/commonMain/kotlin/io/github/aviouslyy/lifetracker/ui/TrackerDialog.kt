@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -36,8 +35,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.aviouslyy.lifetracker.GameState
-import io.github.aviouslyy.lifetracker.R
 import io.github.aviouslyy.lifetracker.Tracker
+import io.github.aviouslyy.lifetracker.resources.Res
+import io.github.aviouslyy.lifetracker.resources.ic_bolt
+import org.jetbrains.compose.resources.painterResource
 
 private val TileShape = RoundedCornerShape(16.dp)
 
@@ -153,7 +154,7 @@ private fun TrackerBadge(tracker: Tracker) {
         contentAlignment = Alignment.Center,
     ) {
         if (tracker == Tracker.Storm) {
-            Icon(painterResource(R.drawable.ic_bolt), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(painterResource(Res.drawable.ic_bolt), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
         }
     }
 }

@@ -4,15 +4,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import io.github.aviouslyy.lifetracker.R
 import io.github.aviouslyy.lifetracker.Tracker
+import io.github.aviouslyy.lifetracker.resources.Res
+import io.github.aviouslyy.lifetracker.resources.outfit_bold
+import io.github.aviouslyy.lifetracker.resources.outfit_extrabold
+import io.github.aviouslyy.lifetracker.resources.outfit_medium
+import io.github.aviouslyy.lifetracker.resources.outfit_regular
+import io.github.aviouslyy.lifetracker.resources.outfit_semibold
+import org.jetbrains.compose.resources.Font
 
 // Onyx: flat black and white, like the stone. Near-black surfaces, solid player colors and white as the one accent.
 val Background = Color(0xFF09090C)
@@ -27,28 +33,37 @@ val OnAccent = Background
 val Gain = Color(0xFF8FD6A8)
 val Loss = Color(0xFFF19A9A)
 
-val Outfit = FontFamily(
-    Font(R.font.outfit_regular, FontWeight.Normal),
-    Font(R.font.outfit_medium, FontWeight.Medium),
-    Font(R.font.outfit_semibold, FontWeight.SemiBold),
-    Font(R.font.outfit_bold, FontWeight.Bold),
-    Font(R.font.outfit_extrabold, FontWeight.ExtraBold),
+// Shared resources can only be loaded while composing, so the theme loads the typeface once and hands it down.
+private val LocalOutfit = staticCompositionLocalOf<FontFamily> { error("No LifeTrackerTheme") }
+
+val Outfit: FontFamily
+    @Composable get() = LocalOutfit.current
+
+@Composable
+private fun outfitFamily() = FontFamily(
+    Font(Res.font.outfit_regular, FontWeight.Normal),
+    Font(Res.font.outfit_medium, FontWeight.Medium),
+    Font(Res.font.outfit_semibold, FontWeight.SemiBold),
+    Font(Res.font.outfit_bold, FontWeight.Bold),
+    Font(Res.font.outfit_extrabold, FontWeight.ExtraBold),
 )
 
 /** Numbers use tabular figures so totals don't shift sideways as digits change. */
-val NumberStyle = TextStyle(
-    fontFamily = Outfit,
-    fontFeatureSettings = "tnum",
-    platformStyle = PlatformTextStyle(includeFontPadding = false),
-)
+val NumberStyle: TextStyle
+    @Composable get() = TextStyle(
+        fontFamily = Outfit,
+        fontFeatureSettings = "tnum",
+        platformStyle = TightTextStyle,
+    )
 
 /** Small uppercase labels with wide tracking. */
-val LabelStyle = TextStyle(
-    fontFamily = Outfit,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 11.sp,
-    letterSpacing = 1.8.sp,
-)
+val LabelStyle: TextStyle
+    @Composable get() = TextStyle(
+        fontFamily = Outfit,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 11.sp,
+        letterSpacing = 1.8.sp,
+    )
 
 /** A color a player can pick for their panel; [name] is read out by screen readers. */
 class PlayerColor(val name: String, val color: Color)
@@ -77,10 +92,10 @@ fun trackerColor(tracker: Tracker): Color = when (tracker) {
     Tracker.Storm -> Color(0xFFB8741F) // The Amber player color.
 }
 
-private fun TextStyle.outfit() = copy(fontFamily = Outfit)
-
 @Composable
 fun LifeTrackerTheme(content: @Composable () -> Unit) {
+    val family = outfitFamily()
+    fun TextStyle.outfit() = copy(fontFamily = family)
     val base = Typography()
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -110,6 +125,7 @@ fun LifeTrackerTheme(content: @Composable () -> Unit) {
             labelMedium = base.labelMedium.outfit(),
             labelSmall = base.labelSmall.outfit(),
         ),
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalOutfit provides family, content = content)
+    }
 }

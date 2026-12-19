@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         hideSystemBars()
 
-        val state = GameState(getSharedPreferences("game", MODE_PRIVATE))
+        val state = GameState(SharedPreferencesStore(getSharedPreferences("game", MODE_PRIVATE)))
         setContent {
             // Players sitting side by side lay the phone sideways in front of them, so the app (and with it
             // the keyboard) turns to landscape; every other layout reads in portrait.

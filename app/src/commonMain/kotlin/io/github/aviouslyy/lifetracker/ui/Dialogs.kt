@@ -1,6 +1,5 @@
 package io.github.aviouslyy.lifetracker.ui
 
-import android.content.res.Configuration
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -52,8 +51,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -69,7 +66,9 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.aviouslyy.lifetracker.GameState
 import io.github.aviouslyy.lifetracker.HistoryEntry
 import io.github.aviouslyy.lifetracker.Player
-import io.github.aviouslyy.lifetracker.R
+import io.github.aviouslyy.lifetracker.resources.Res
+import io.github.aviouslyy.lifetracker.resources.ic_mark
+import org.jetbrains.compose.resources.painterResource
 import kotlin.random.Random
 
 private val StartingLifeOptions = listOf(20, 30, 40)
@@ -231,10 +230,6 @@ fun GameMenuDialog(
     }
 }
 
-/** True when the screen is wider than it is tall, as it is for side-by-side players. */
-@Composable
-internal fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-
 /**
  * The app's dialog. On a landscape screen it may grow wider than a portrait one, so the game menu can
  * lay out in two columns.
@@ -337,7 +332,7 @@ private fun RollResultDialog(
 private fun Wordmark() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Image(
-            painter = painterResource(R.drawable.ic_mark),
+            painter = painterResource(Res.drawable.ic_mark),
             contentDescription = null,
             modifier = Modifier.size(32.dp),
         )
@@ -614,10 +609,10 @@ private fun formatDuration(millis: Long): String {
     val totalSeconds = (millis / 1000).coerceAtLeast(0)
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
-    val seconds = totalSeconds % 60
+    val seconds = (totalSeconds % 60).toString().padStart(2, '0')
     return if (hours > 0) {
-        "%d:%02d:%02d".format(hours, minutes, seconds)
+        "$hours:${minutes.toString().padStart(2, '0')}:$seconds"
     } else {
-        "%d:%02d".format(minutes, seconds)
+        "$minutes:$seconds"
     }
 }

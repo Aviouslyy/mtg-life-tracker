@@ -1,13 +1,23 @@
 # Onyx — MTG Life Counter
 
-A polished, simple life counter for Magic: The Gathering on Android.
+A polished, simple life counter for Magic: The Gathering on Android, iPhone and iPad.
 
 ## Download
+
+### Android
 
 **[Download the latest APK](https://github.com/aviouslyy/mtg-life-tracker/releases/latest/download/mtg-life-tracker.apk)**
 
 Open the downloaded file on your phone to install it. Android will ask you to allow installs from your
 browser or file manager the first time. Requires Android 8.0 or newer.
+
+### iPhone and iPad
+
+**[Download the latest IPA](https://github.com/aviouslyy/mtg-life-tracker/releases/latest/download/mtg-life-tracker.ipa)**
+
+The app isn't signed by Apple, so iOS won't open the file directly. Install it with a sideloading tool such as
+[AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io), which signs it with your own Apple ID. With a free
+Apple ID the app stops opening after 7 days until you refresh it with the same tool. Requires iOS 16 or newer.
 
 ## How to use
 
@@ -46,16 +56,25 @@ saved if you leave the app.
 Every push is built by GitHub Actions (`.github/workflows/build.yml`), and every build of `main` is
 published as a GitHub release.
 
-To build locally you need JDK 17 and the Android SDK:
+The two apps share one codebase, built with Compose Multiplatform:
+
+- `app/src/commonMain`: the game and the whole UI
+- `app/src/androidMain`: the Android activity, storage and launcher icon
+- `app/src/iosMain` and `iosApp`: the iOS storage, and the Xcode project that wraps the shared UI
+
+To build the Android app locally you need JDK 17 and the Android SDK:
 
 ```sh
 ./gradlew assembleRelease
 # app/build/outputs/apk/release/app-release.apk
 ```
 
+To build the iOS app you need a Mac with Xcode and JDK 17. Open `iosApp/iosApp.xcodeproj`, choose your team under
+Signing & Capabilities, and run. The first build takes a while, as it compiles the Kotlin code as well.
+
 ### Signing
 
-Release builds are signed with `app/release.keystore`, which is committed so that every build, including
+Android release builds are signed with `app/release.keystore`, which is committed so that every build, including
 CI builds, has the same signature and installs as an update over the previous one. That key is public,
 so it only suits a sideloaded hobby app. Before publishing to the Play Store, generate a private keystore
 and supply its passwords through the `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
