@@ -104,6 +104,7 @@ fun GameMenuDialog(
     onNewGame: (playerCount: Int, startingLife: Int) -> Unit,
     onPickPlayer: () -> Unit,
     onShowHistory: () -> Unit,
+    onShowTracker: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     // Settings only take effect on NEW GAME; dismissing the menu discards them.
@@ -184,7 +185,12 @@ fun GameMenuDialog(
             }
         }
 
-        Chip("Game History", Modifier.fillMaxWidth(), onClick = onShowHistory)
+        Labeled("Tracking") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("History", Modifier.weight(1f), onClick = onShowHistory)
+                Chip("Tracker", Modifier.weight(1f), onClick = onShowTracker)
+            }
+        }
 
         Button(onClick = { onNewGame(pendingCount, pendingLife) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text("NEW GAME", style = LabelStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
@@ -443,7 +449,7 @@ fun HistoryDialog(state: GameState, onDismiss: () -> Unit) {
         BrandSurface {
             Column(Modifier.padding(vertical = 24.dp)) {
                 Text(
-                    "GAME HISTORY",
+                    "HISTORY",
                     color = TextSecondary,
                     style = LabelStyle,
                     modifier = Modifier.padding(horizontal = 24.dp),
@@ -590,7 +596,7 @@ internal fun <T> Segmented(
 }
 
 @Composable
-private fun Chip(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun Chip(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier
             .height(46.dp)
