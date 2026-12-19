@@ -7,3 +7,7 @@ local.properties
 captures/
 .kotlin/
 xcuserdata/
+# Private signing keys. app/release.keystore is public on purpose.
+*.jks
+*.keystore
+!app/release.keystore

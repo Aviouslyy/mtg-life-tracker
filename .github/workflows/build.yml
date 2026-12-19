@@ -41,6 +41,10 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk mtg-life-tracker.apk
 
+      # Unsigned and not kept: this only shows that the Google Play version still builds (see stores.yml).
+      - name: Check the Google Play bundle
+        run: ./gradlew bundleRelease
+
       - uses: actions/upload-artifact@v7
         with:
           name: mtg-life-tracker
