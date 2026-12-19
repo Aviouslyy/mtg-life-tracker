@@ -90,7 +90,7 @@ private class Randomizer(
 )
 
 private fun die(sides: Int, asksSize: Boolean = false) =
-    Randomizer("d$sides", "Roll again", asksSize) { Random.nextInt(1, sides + 1).toString() }
+    Randomizer("d$sides", "Roll Again", asksSize) { Random.nextInt(1, sides + 1).toString() }
 
 private val Coin = Randomizer("Coin", "Flip Again") { if (Random.nextBoolean()) "heads" else "tails" }
 
