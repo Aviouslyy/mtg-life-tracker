@@ -382,7 +382,7 @@ private fun CounterBadges(
             val value = player.counter(counter)
             if (value > 0) Badge("${counter.short.uppercase()}  $value")
         }
-        player.commanderDamage.toSortedMap().forEach { (source, value) ->
+        player.commanderDamage.entries.sortedBy { it.key }.forEach { (source, value) ->
             if (value > 0 && source < state.playerCount) {
                 Badge("CMDR  $value", dot = playerColor(state.players[source].colorIndex))
             }

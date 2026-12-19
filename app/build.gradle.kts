@@ -1,11 +1,48 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.multiplatform")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.compose")
 }
 
 // CI passes -PversionCode=<run number> so every published build can install over the last one.
 val buildNumber = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+
+kotlin {
+    androidTarget {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    }
+    // iPhones and iPads, and the simulator on Apple silicon Macs. Xcode links this into the app in iosApp.
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "LifeTrackerKit"
+            isStatic = true
+            binaryOption("bundleId", "io.github.aviouslyy.lifetracker.kit")
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(compose.runtime)
+            implementation(compose.ui)
+            implementation(compose.foundation)
+            implementation(compose.material3)
+            implementation(compose.components.resources)
+            implementation("org.jetbrains.compose.material:material-icons-core:1.7.3")
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+        }
+        androidMain.dependencies {
+            implementation("androidx.activity:activity-compose:1.9.3")
+            implementation("androidx.core:core-ktx:1.15.0")
+        }
+    }
+}
+
+compose.resources {
+    packageOfResClass = "io.github.aviouslyy.lifetracker.resources"
+}
 
 android {
     namespace = "io.github.aviouslyy.lifetracker"
@@ -41,21 +78,4 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-    buildFeatures {
-        compose = true
-    }
-}
-
-dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
-    implementation(composeBom)
-    implementation("androidx.activity:activity-compose:1.9.3")
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-core")
 }

@@ -1,6 +1,5 @@
 package io.github.aviouslyy.lifetracker
 
-import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -8,9 +7,17 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.content.edit
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
+import kotlinx.serialization.json.put
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 /** Extra counters a player can track next to their life total. */
 enum class Counter(val label: String, val short: String) {
@@ -82,11 +89,11 @@ data class HistoryEntry(
 )
 
 /**
- * The whole game, backed by SharedPreferences so it survives the app being closed.
+ * The whole game, backed by a [GameStore] so it survives the app being closed.
  *
  * All [MAX_PLAYERS] seats are always kept, so switching the player count keeps names and colors.
  */
-class GameState(private val prefs: SharedPreferences, private val clock: () -> Long = System::currentTimeMillis) {
+class GameState(private val prefs: GameStore, private val clock: () -> Long = ::currentTimeMillis) {
 
     var playerCount by mutableIntStateOf(prefs.getInt(KEY_COUNT, 2).coerceIn(MIN_PLAYERS, MAX_PLAYERS))
         private set
@@ -284,10 +291,15 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
     }
 
     private fun loadHistory(): List<HistoryEntry> = runCatching {
-        val array = JSONArray(prefs.getString(KEY_HISTORY, "[]"))
-        (0 until array.length()).map { i ->
-            val o = array.getJSONObject(i)
-            HistoryEntry(o.getInt("s"), o.getString("k"), o.getInt("a"), o.getInt("v"), o.getLong("t"))
+        Json.parseToJsonElement(prefs.getString(KEY_HISTORY, null) ?: "[]").jsonArray.map { element ->
+            val o = element.jsonObject.mapValues { it.value.jsonPrimitive }
+            HistoryEntry(
+                seat = o.getValue("s").int,
+                kind = o.getValue("k").content,
+                amount = o.getValue("a").int,
+                valueAfter = o.getValue("v").int,
+                time = o.getValue("t").long,
+            )
         }
     }.getOrDefault(emptyList())
 
@@ -299,11 +311,16 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
     }
 
     private fun save() {
-        val historyJson = JSONArray()
-        history.forEach { e ->
-            historyJson.put(
-                JSONObject().put("s", e.seat).put("k", e.kind).put("a", e.amount).put("v", e.valueAfter).put("t", e.time)
-            )
+        val historyJson = buildJsonArray {
+            history.forEach { e ->
+                addJsonObject {
+                    put("s", e.seat)
+                    put("k", e.kind)
+                    put("a", e.amount)
+                    put("v", e.valueAfter)
+                    put("t", e.time)
+                }
+            }
         }
         prefs.edit {
             putInt(KEY_COUNT, playerCount)
@@ -347,3 +364,6 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
         private const val KEY_HISTORY = "history"
     }
 }
+
+@OptIn(ExperimentalTime::class)
+private fun currentTimeMillis(): Long = Clock.System.now().toEpochMilliseconds()

@@ -26,14 +26,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.aviouslyy.lifetracker.GameState
 import io.github.aviouslyy.lifetracker.Orientation
-import io.github.aviouslyy.lifetracker.R
+import io.github.aviouslyy.lifetracker.resources.Res
+import io.github.aviouslyy.lifetracker.resources.ic_mark
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import kotlin.random.Random
 
 private val Gap = 6.dp
@@ -98,7 +99,7 @@ fun LifeTrackerApp(state: GameState) {
 
         // The brand medallion (a polished onyx stone set in a slate disc) doubles as the menu button.
         Image(
-            painter = painterResource(R.drawable.ic_mark),
+            painter = painterResource(Res.drawable.ic_mark),
             contentDescription = "Game menu",
             modifier = Modifier
                 .align(Alignment.Center)
