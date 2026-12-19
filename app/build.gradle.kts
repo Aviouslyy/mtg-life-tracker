@@ -10,6 +10,9 @@ val buildNumber = (project.findProperty("versionCode") as String?)?.toIntOrNull(
 // Google Play gets an ID of its own, which can never change once it is uploaded.
 val sideload = project.findProperty("sideload") == "true"
 
+// The private key for Google Play, which is never in the repository. Without it, Play builds come out unsigned.
+val playKeystore: String? = System.getenv("PLAY_UPLOAD_KEYSTORE_FILE")
+
 android {
     namespace = "io.github.aviouslyy.lifetracker"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
@@ -19,15 +22,25 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = buildNumber
-        versionName = "1.0.$buildNumber"
+        // On Google Play, raise this by hand for each release.
+        versionName = if (sideload) "1.0.$buildNumber" else "1.0.0"
     }
 
     signingConfigs {
-        create("release") {
+        // Public, as it is in the repository. Only for the APK on GitHub.
+        create("sideload") {
             storeFile = file("release.keystore")
-            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: "lifetracker"
-            keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "lifetracker"
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: "lifetracker"
+            storePassword = "lifetracker"
+            keyAlias = "lifetracker"
+            keyPassword = "lifetracker"
+        }
+        if (playKeystore != null) {
+            create("play") {
+                storeFile = file(playKeystore)
+                storePassword = System.getenv("PLAY_UPLOAD_PASSWORD")
+                keyAlias = "upload"
+                keyPassword = System.getenv("PLAY_UPLOAD_PASSWORD")
+            }
         }
     }
 
@@ -36,7 +49,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName(if (sideload) "sideload" else "play")
         }
     }
 

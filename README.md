@@ -77,11 +77,18 @@ Signing & Capabilities, and run. The first build takes a while, as it compiles t
 
 ### Signing
 
-Android release builds are signed with `app/release.keystore`, which is committed so that every build, including
-CI builds, has the same signature and installs as an update over the previous one. That key is public,
-so it only suits a sideloaded hobby app. Before publishing to the Play Store, generate a private keystore
-and supply its passwords through the `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
-`SIGNING_KEY_PASSWORD` environment variables.
+The APK on GitHub is signed with `app/release.keystore`, which is committed so that every build, including CI
+builds, has the same signature and installs as an update over the previous one. That key is public, so it is
+only used for this APK.
+
+The Google Play version is signed with a private upload key, which must never be committed. To build it, run the
+**Build for stores** workflow on `main` and download `onyx-google-play` from the finished run. The workflow needs
+two repository secrets:
+
+- `PLAY_UPLOAD_KEYSTORE`: the keystore file, base64-encoded. Its key alias is `upload`.
+- `PLAY_UPLOAD_PASSWORD`: the password for both the keystore and the key.
+
+Raise the Play `versionName` in `app/build.gradle.kts` for each release. The build number goes up by itself.
 
 ## Credits
 
