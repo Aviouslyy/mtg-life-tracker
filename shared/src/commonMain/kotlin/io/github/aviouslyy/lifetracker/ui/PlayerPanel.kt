@@ -199,7 +199,7 @@ private fun LifeView(
 ) {
     val player = state.players[seat]
     // In a landscape two-player game, player 2's left edge meets player 1's on the centre line under the medallion,
-    // so their badges swap to the right edge (and the change pill to the left) to stay on the outside.
+    // so their badges swap to the right edge to stay on the outside.
     val badgesAtEnd = state.landscape && seat == 1
     val currentOnOpenSheet by rememberUpdatedState(onOpenSheet)
     val deltaAlpha by animateFloatAsState(
@@ -293,20 +293,21 @@ private fun LifeView(
             }
         }
 
-        Text(
-            text = if (delta >= 0) "+$delta" else "−${-delta}",
-            color = Color.White,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold,
-            style = NumberStyle,
-            modifier = Modifier
-                .align(if (badgesAtEnd) Alignment.CenterStart else Alignment.CenterEnd)
-                .padding(start = if (badgesAtEnd) 14.dp else 0.dp, end = if (badgesAtEnd) 0.dp else 14.dp)
-                .alpha(deltaAlpha)
-                .clip(RoundedCornerShape(50))
-                .background(Color.Black.copy(alpha = 0.25f))
-                .padding(horizontal = 10.dp, vertical = 5.dp),
-        )
+        val changePill = @Composable { modifier: Modifier ->
+            Text(
+                text = if (delta >= 0) "+$delta" else "−${-delta}",
+                color = Color.White,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                style = NumberStyle,
+                modifier = modifier
+                    .alpha(deltaAlpha)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.Black.copy(alpha = 0.25f))
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            )
+        }
+        if (!state.landscape) changePill(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp))
 
         CounterBadges(
             state = state,
@@ -322,21 +323,27 @@ private fun LifeView(
 
         // A panel's own bottom edge always faces the edge of the screen, well clear of the
         // centre medallion, whatever the rotation.
-        Text(
-            text = player.name.uppercase(),
-            color = Color.White.copy(alpha = 0.9f),
-            style = LabelStyle.copy(fontSize = 12.sp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(8.dp)
-                .widthIn(max = maxWidth * 0.36f)
-                .clip(RoundedCornerShape(50))
-                .clickable(onClick = onOpenSheet)
-                .background(Color.Black.copy(alpha = 0.16f))
-                .padding(horizontal = 12.dp, vertical = 7.dp),
-        )
+        val nameMaxWidth = maxWidth * 0.36f
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            // Side by side, the panels meet under the medallion, which would cover a pill beside the total.
+            if (state.landscape) changePill(Modifier)
+            Text(
+                text = player.name.uppercase(),
+                color = Color.White.copy(alpha = 0.9f),
+                style = LabelStyle.copy(fontSize = 12.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .widthIn(max = nameMaxWidth)
+                    .clip(RoundedCornerShape(50))
+                    .clickable(onClick = onOpenSheet)
+                    .background(Color.Black.copy(alpha = 0.16f))
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+            )
+        }
     }
 }
 
