@@ -58,9 +58,9 @@ published as a GitHub release.
 
 The two apps share one codebase, built with Compose Multiplatform:
 
-- `app/src/commonMain`: the game and the whole UI
-- `app/src/androidMain`: the Android activity, storage and launcher icon
-- `app/src/iosMain` and `iosApp`: the iOS storage, and the Xcode project that wraps the shared UI
+- `shared`: the game and the whole UI (`commonMain`), plus the storage for each platform (`androidMain`, `iosMain`)
+- `app`: the Android app around it, with its activity and launcher icon
+- `iosApp`: the Xcode project around it
 
 To build the Android app locally you need JDK 17 and the Android SDK:
 
