@@ -50,7 +50,7 @@ jobs:
   # The iOS IPA. It is unsigned, so whoever installs it signs it with their own Apple ID.
   build-ios:
     name: build ios
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
 

@@ -263,7 +263,7 @@ internal fun BrandDialog(onDismiss: () -> Unit, content: @Composable () -> Unit)
 private fun DieSizeDialog(initial: Int, onRoll: (sides: Int) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(initial.toString()) }
     val sides = text.toIntOrNull()?.takeIf { it in MIN_DIE_SIZE..MAX_DIE_SIZE }
-    val roll = { sides?.let(onRoll) }
+    val roll: () -> Unit = { sides?.let(onRoll) }
 
     BrandDialog(onDismiss = onDismiss) {
         BrandSurface {
