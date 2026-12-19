@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,12 +29,20 @@ import io.github.aviouslyy.lifetracker.GameState
 import io.github.aviouslyy.lifetracker.Orientation
 import io.github.aviouslyy.lifetracker.TapOrientation
 
+private const val PRIVACY_POLICY_URL = "https://aviouslyy.github.io/mtg-life-tracker/privacy"
+
+/** The wording Wizards of the Coast's Fan Content Policy asks for. */
+private const val FAN_CONTENT_NOTICE =
+    "Onyx is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. " +
+        "Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC."
+
 /**
  * Settings that change how the app is laid out and played, opened from the cog in the game menu.
  * Every choice takes effect at once and keeps the current game going.
  */
 @Composable
-fun SettingsDialog(state: GameState, onDismiss: () -> Unit) {
+fun SettingsDialog(state: GameState, version: String, onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
     val landscape = isLandscape()
     val optionStyle = LabelStyle.copy(fontSize = 14.sp, letterSpacing = 0.3.sp)
     // Only two players can choose how they sit; more always use two facing rows.
@@ -78,6 +88,15 @@ fun SettingsDialog(state: GameState, onDismiss: () -> Unit) {
                         label = { "${it.label} taps" },
                         icon = { option, color -> TapOrientationIcon(option, color) },
                     )
+                }
+
+                Labeled("About") {
+                    Text("Onyx $version", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text(FAN_CONTENT_NOTICE, color = TextSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+                    Chip("Privacy Policy", Modifier.fillMaxWidth()) {
+                        // Fails on a device without a browser, where there is nothing to open.
+                        runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) }.getOrDefault(Unit)
+                    }
                 }
             }
         }

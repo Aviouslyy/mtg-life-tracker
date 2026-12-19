@@ -40,7 +40,7 @@ import kotlin.random.Random
 private val Gap = 6.dp
 
 @Composable
-fun LifeTrackerApp(state: GameState) {
+fun LifeTrackerApp(state: GameState, version: String) {
     // The menu doubles as the game setup screen, so it opens whenever the app starts.
     var showMenu by rememberSaveable { mutableStateOf(true) }
     var showHistory by remember { mutableStateOf(false) }
@@ -112,6 +112,7 @@ fun LifeTrackerApp(state: GameState) {
     if (showMenu) {
         GameMenuDialog(
             state = state,
+            version = version,
             onNewGame = { count, life ->
                 state.newGame(count, life)
                 showMenu = false

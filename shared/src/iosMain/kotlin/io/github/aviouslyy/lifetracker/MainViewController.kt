@@ -4,6 +4,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.window.ComposeUIViewController
 import io.github.aviouslyy.lifetracker.ui.LifeTrackerApp
 import io.github.aviouslyy.lifetracker.ui.LifeTrackerTheme
+import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
 
 /**
@@ -13,11 +14,12 @@ import platform.UIKit.UIViewController
 @Suppress("FunctionName", "unused") // Called from Swift.
 fun MainViewController(onLandscapeChange: (Boolean) -> Unit): UIViewController {
     val state = GameState(UserDefaultsStore())
+    val version = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
     return ComposeUIViewController {
         val landscape = state.landscape
         LaunchedEffect(landscape) { onLandscapeChange(landscape) }
         LifeTrackerTheme {
-            LifeTrackerApp(state)
+            LifeTrackerApp(state, version)
         }
     }
 }

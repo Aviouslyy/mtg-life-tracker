@@ -6,14 +6,18 @@ plugins {
 // CI passes -PversionCode=<run number> so every published build can install over the last one.
 val buildNumber = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
 
+// The APK on GitHub (-Psideload=true) keeps the app's first ID, so it still updates the copies people already have.
+// Google Play gets an ID of its own, which can never change once it is uploaded.
+val sideload = project.findProperty("sideload") == "true"
+
 android {
     namespace = "io.github.aviouslyy.lifetracker"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
-        applicationId = "io.github.aviouslyy.lifetracker"
+        applicationId = if (sideload) "io.github.aviouslyy.lifetracker" else "io.github.aviouslyy.onyx"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"
     }
