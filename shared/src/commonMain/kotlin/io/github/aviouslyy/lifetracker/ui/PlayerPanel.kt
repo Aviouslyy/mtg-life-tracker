@@ -199,7 +199,7 @@ private fun LifeView(
 ) {
     val player = state.players[seat]
     // In a landscape two-player game, player 2's left edge meets player 1's on the centre line under the medallion,
-    // so their badges swap to the right edge (and the change pill to the left) to stay on the outside.
+    // so their badges swap to the right edge to stay on the outside.
     val badgesAtEnd = state.landscape && seat == 1
     val currentOnOpenSheet by rememberUpdatedState(onOpenSheet)
     val deltaAlpha by animateFloatAsState(
@@ -251,7 +251,8 @@ private fun LifeView(
             }
         }
 
-        if (!sideTaps) Glyph("+", Modifier.offset(y = -glyphOffset))
+        // The life change pill takes the place of the "+" hint while it shows.
+        if (!sideTaps) Glyph("+", Modifier.offset(y = -glyphOffset).alpha(1f - deltaAlpha))
         // The status pill sits below the total, in place of the portrait "−" hint.
         when {
             highlight == Highlight.Chosen ->
@@ -293,6 +294,7 @@ private fun LifeView(
             }
         }
 
+        // Above the total, but below the medallion, which can reach into the middle of a panel's top edge.
         Text(
             text = if (delta >= 0) "+$delta" else "−${-delta}",
             color = Color.White,
@@ -300,8 +302,7 @@ private fun LifeView(
             fontWeight = FontWeight.SemiBold,
             style = NumberStyle,
             modifier = Modifier
-                .align(if (badgesAtEnd) Alignment.CenterStart else Alignment.CenterEnd)
-                .padding(start = if (badgesAtEnd) 14.dp else 0.dp, end = if (badgesAtEnd) 0.dp else 14.dp)
+                .offset(y = -minOf(glyphOffset, maxHeight / 2 - 48.dp))
                 .alpha(deltaAlpha)
                 .clip(RoundedCornerShape(50))
                 .background(Color.Black.copy(alpha = 0.25f))

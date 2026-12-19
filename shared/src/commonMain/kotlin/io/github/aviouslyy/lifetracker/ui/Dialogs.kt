@@ -90,7 +90,7 @@ private class Randomizer(
 )
 
 private fun die(sides: Int, asksSize: Boolean = false) =
-    Randomizer("d$sides", "Roll again", asksSize) { Random.nextInt(1, sides + 1).toString() }
+    Randomizer("d$sides", "Roll Again", asksSize) { Random.nextInt(1, sides + 1).toString() }
 
 private val Coin = Randomizer("Coin", "Flip Again") { if (Random.nextBoolean()) "heads" else "tails" }
 
@@ -100,6 +100,7 @@ private data class RollResult(val id: Int, val text: String)
 @Composable
 fun GameMenuDialog(
     state: GameState,
+    version: String,
     onNewGame: (playerCount: Int, startingLife: Int) -> Unit,
     onPickPlayer: () -> Unit,
     onShowHistory: () -> Unit,
@@ -120,7 +121,7 @@ fun GameMenuDialog(
     var showSettings by remember { mutableStateOf(false) }
 
     if (showSettings) {
-        SettingsDialog(state = state, onDismiss = { showSettings = false })
+        SettingsDialog(state = state, version = version, onDismiss = { showSettings = false })
     }
 
     if (askDieSize) {

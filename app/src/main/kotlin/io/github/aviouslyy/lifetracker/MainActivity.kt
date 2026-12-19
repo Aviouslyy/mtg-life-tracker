@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
         hideSystemBars()
 
         val state = GameState(SharedPreferencesStore(getSharedPreferences("game", MODE_PRIVATE)))
+        val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         setContent {
             // Players sitting side by side lay the phone sideways in front of them, so the app (and with it
             // the keyboard) turns to landscape; every other layout reads in portrait.
@@ -35,7 +36,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             LifeTrackerTheme {
-                LifeTrackerApp(state)
+                LifeTrackerApp(state, version)
             }
         }
     }

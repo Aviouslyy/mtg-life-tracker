@@ -25,7 +25,7 @@ The controls follow [Carbon](https://apps.apple.com/us/app/carbon-mtg-tabletop-u
 the MTG life counter a lot of players liked:
 
 - **Tap above** a life total to gain 1, **tap below** it to lose 1 (or right and left, with landscape taps). **Press and hold** for 10.
-  A badge beside the total shows how much it just changed.
+  A badge above the total shows how much it just changed.
 - **Swipe down** on a player (or tap their name) to open their counters: poison, energy, experience,
   commander tax, the monarch, the initiative and the City's Blessing, plus **commander damage from each opponent**.
   Commander damage also comes off the life total. Counters in use show as small badges beside the life total.
@@ -65,9 +65,12 @@ The two apps share one codebase, built with Compose Multiplatform:
 To build the Android app locally you need JDK 17 and the Android SDK:
 
 ```sh
-./gradlew assembleRelease
+./gradlew assembleRelease -Psideload=true
 # app/build/outputs/apk/release/app-release.apk
 ```
+
+`-Psideload=true` builds the app under the ID used by the APK on GitHub. Without it, the app gets its Google Play ID
+(`com.arcavios.onyx`) and installs next to that one.
 
 To build the iOS app you need a Mac with Xcode and JDK 17. Open `iosApp/iosApp.xcodeproj`, choose your team under
 Signing & Capabilities, and run. The first build takes a while, as it compiles the Kotlin code as well.
