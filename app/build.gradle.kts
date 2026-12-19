@@ -8,7 +8,7 @@ val buildNumber = (project.findProperty("versionCode") as String?)?.toIntOrNull(
 
 android {
     namespace = "io.github.aviouslyy.lifetracker"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "io.github.aviouslyy.lifetracker"
