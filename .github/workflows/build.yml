@@ -23,14 +23,17 @@ jobs:
     name: build android
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      # "basic" is the open-source cache; the default one is proprietary, with its own terms of use.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Build release APK
         run: ./gradlew assembleRelease -PversionCode=${{ github.run_number }}
@@ -38,7 +41,7 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk mtg-life-tracker.apk
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mtg-life-tracker
           path: mtg-life-tracker.apk
@@ -49,17 +52,20 @@ jobs:
     name: build ios
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      # "basic" is the open-source cache; the default one is proprietary, with its own terms of use.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       # The Kotlin/Native compiler, which Gradle downloads separately.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('build.gradle.kts') }}
@@ -83,7 +89,7 @@ jobs:
           cp -R build/ios/Build/Products/Release-iphoneos/Onyx.app Payload/
           zip -qry mtg-life-tracker.ipa Payload
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mtg-life-tracker-ios
           path: mtg-life-tracker.ipa
@@ -98,12 +104,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           merge-multiple: true
 
       - name: Publish release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Life Tracker 1.0.${{ github.run_number }}
