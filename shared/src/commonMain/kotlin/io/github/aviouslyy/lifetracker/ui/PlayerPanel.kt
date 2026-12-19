@@ -251,7 +251,8 @@ private fun LifeView(
             }
         }
 
-        if (!sideTaps) Glyph("+", Modifier.offset(y = -glyphOffset))
+        // The life change pill takes the place of the "+" hint while it shows.
+        if (!sideTaps) Glyph("+", Modifier.offset(y = -glyphOffset).alpha(1f - deltaAlpha))
         // The status pill sits below the total, in place of the portrait "−" hint.
         when {
             highlight == Highlight.Chosen ->
@@ -293,21 +294,20 @@ private fun LifeView(
             }
         }
 
-        val changePill = @Composable { modifier: Modifier ->
-            Text(
-                text = if (delta >= 0) "+$delta" else "−${-delta}",
-                color = Color.White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                style = NumberStyle,
-                modifier = modifier
-                    .alpha(deltaAlpha)
-                    .clip(RoundedCornerShape(50))
-                    .background(Color.Black.copy(alpha = 0.25f))
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-            )
-        }
-        if (!state.landscape) changePill(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp))
+        // Above the total, but below the medallion, which can reach into the middle of a panel's top edge.
+        Text(
+            text = if (delta >= 0) "+$delta" else "−${-delta}",
+            color = Color.White,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            style = NumberStyle,
+            modifier = Modifier
+                .offset(y = -minOf(glyphOffset, maxHeight / 2 - 48.dp))
+                .alpha(deltaAlpha)
+                .clip(RoundedCornerShape(50))
+                .background(Color.Black.copy(alpha = 0.25f))
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+        )
 
         CounterBadges(
             state = state,
@@ -323,27 +323,21 @@ private fun LifeView(
 
         // A panel's own bottom edge always faces the edge of the screen, well clear of the
         // centre medallion, whatever the rotation.
-        val nameMaxWidth = maxWidth * 0.36f
-        Column(
-            Modifier.align(Alignment.BottomStart).padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            // Side by side, the panels meet under the medallion, which would cover a pill beside the total.
-            if (state.landscape) changePill(Modifier)
-            Text(
-                text = player.name.uppercase(),
-                color = Color.White.copy(alpha = 0.9f),
-                style = LabelStyle.copy(fontSize = 12.sp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .widthIn(max = nameMaxWidth)
-                    .clip(RoundedCornerShape(50))
-                    .clickable(onClick = onOpenSheet)
-                    .background(Color.Black.copy(alpha = 0.16f))
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
-            )
-        }
+        Text(
+            text = player.name.uppercase(),
+            color = Color.White.copy(alpha = 0.9f),
+            style = LabelStyle.copy(fontSize = 12.sp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(8.dp)
+                .widthIn(max = maxWidth * 0.36f)
+                .clip(RoundedCornerShape(50))
+                .clickable(onClick = onOpenSheet)
+                .background(Color.Black.copy(alpha = 0.16f))
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+        )
     }
 }
 
