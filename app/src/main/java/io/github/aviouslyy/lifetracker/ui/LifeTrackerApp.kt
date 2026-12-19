@@ -43,6 +43,7 @@ fun LifeTrackerApp(state: GameState) {
     // The menu doubles as the game setup screen, so it opens whenever the app starts.
     var showMenu by rememberSaveable { mutableStateOf(true) }
     var showHistory by remember { mutableStateOf(false) }
+    var showTracker by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Int?>(null) }
     var highlighted by remember { mutableStateOf<Int?>(null) }
     var cycling by remember { mutableStateOf(false) }
@@ -123,12 +124,20 @@ fun LifeTrackerApp(state: GameState) {
                 showMenu = false
                 showHistory = true
             },
+            onShowTracker = {
+                showMenu = false
+                showTracker = true
+            },
             onDismiss = { showMenu = false },
         )
     }
 
     if (showHistory) {
         HistoryDialog(state = state, onDismiss = { showHistory = false })
+    }
+
+    if (showTracker) {
+        TrackerDialog(state = state, onDismiss = { showTracker = false })
     }
 
     editing?.let { index ->

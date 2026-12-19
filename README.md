@@ -17,7 +17,7 @@ the MTG life counter a lot of players liked:
 - **Tap above** a life total to gain 1, **tap below** it to lose 1 (or right and left, with landscape taps). **Press and hold** for 10.
   A badge beside the total shows how much it just changed.
 - **Swipe down** on a player (or tap their name) to open their counters: poison, energy, experience,
-  commander tax, storm, the monarch, the initiative and the City's Blessing, plus **commander damage from each opponent**.
+  commander tax, the monarch, the initiative and the City's Blessing, plus **commander damage from each opponent**.
   Commander damage also comes off the life total. Counters in use show as small badges beside the life total.
 - **Tap the MONARCH or INITIATIVE badge** to pass it to another player, or to nobody.
 - A player whose life reaches 0, who has 10 poison, or who has taken 21 damage from one commander is
@@ -25,7 +25,9 @@ the MTG life counter a lot of players liked:
 - The game menu opens when the app starts, and **tapping the onyx medallion** in the middle reopens it. In it you can:
   - choose 2–6 players and 20, 30 or 40 starting life, which take effect when you start a new game
   - roll a d6 or a die with any number of sides (dN), flip a coin, or pick a random player
-  - open the **game history**, where quick taps are merged ("−3", not "−1 −1 −1")
+  - open the **history**, where quick taps are merged ("−3", not "−1 −1 −1")
+  - open the **tracker** to count mana of each color, colorless mana and storm: tap the right of a counter to add 1,
+    the left to remove 1, or hold for 10. The counts stay until you reset them or close the app
   - start a **new game**, which randomly picks who goes first by highlighting that player
 - Close the menu without starting a new game to pick up the saved game where you left off.
 - The **cog** in the menu opens settings, which take effect right away:

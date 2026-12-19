@@ -69,8 +69,8 @@ import kotlinx.coroutines.launch
 
 enum class Highlight { None, Cycling, Chosen }
 
-private const val SMALL_STEP = 1
-private const val BIG_STEP = 10
+internal const val SMALL_STEP = 1
+internal const val BIG_STEP = 10
 private const val DELTA_VISIBLE_MS = 1500L
 
 private val PanelShape = RoundedCornerShape(22.dp)
@@ -419,7 +419,7 @@ private fun Badge(text: String, dot: Color? = null, accent: Boolean = false, onC
 }
 
 @Composable
-private fun Glyph(symbol: String, modifier: Modifier = Modifier) {
+internal fun Glyph(symbol: String, modifier: Modifier = Modifier) {
     Text(
         text = symbol,
         color = Color.White.copy(alpha = 0.32f),
@@ -431,7 +431,7 @@ private fun Glyph(symbol: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TapZone(
+internal fun TapZone(
     onTap: () -> Unit,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,

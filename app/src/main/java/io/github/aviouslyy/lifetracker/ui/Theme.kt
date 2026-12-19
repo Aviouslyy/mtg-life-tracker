@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.github.aviouslyy.lifetracker.R
+import io.github.aviouslyy.lifetracker.Tracker
 
 // Onyx: flat black and white, like the stone. Near-black surfaces, solid player colors and white as the one accent.
 val Background = Color(0xFF09090C)
@@ -64,6 +65,17 @@ val PlayerColors = listOf(
 )
 
 fun playerColor(index: Int): Color = PlayerColors[index.mod(PlayerColors.size)].color
+
+/** The mana colors are the text box backgrounds of the Ravnica basic lands (and Edge of Eternities' Wastes). */
+fun trackerColor(tracker: Tracker): Color = when (tracker) {
+    Tracker.White -> Color(0xFFF4E8B9)
+    Tracker.Blue -> Color(0xFFBED3F3)
+    Tracker.Black -> Color(0xFFA99B94)
+    Tracker.Red -> Color(0xFFE8A179)
+    Tracker.Green -> Color(0xFFCEDCCC)
+    Tracker.Colorless -> Color(0xFFCDC9C6)
+    Tracker.Storm -> Color(0xFFB8741F) // The Amber player color.
+}
 
 private fun TextStyle.outfit() = copy(fontFamily = Outfit)
 

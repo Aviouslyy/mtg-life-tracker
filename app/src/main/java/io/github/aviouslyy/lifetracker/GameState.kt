@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
@@ -16,8 +17,7 @@ enum class Counter(val label: String, val short: String) {
     Poison("Poison", "Poison"),
     Energy("Energy", "Energy"),
     Experience("Experience", "Exp"),
-    CommanderTax("Commander tax", "Tax"),
-    Storm("Storm", "Storm"),
+    CommanderTax("Commander Tax", "Tax"),
 }
 
 /** How a two-player game is laid out. Games with more players always use two facing rows. */
@@ -42,6 +42,17 @@ enum class TapOrientation(val label: String) {
 enum class Marker(val label: String) {
     Monarch("Monarch"),
     Initiative("Initiative"),
+}
+
+/** Table-wide counts in the tracker: floating mana of each color, and storm. */
+enum class Tracker(val label: String) {
+    White("White"),
+    Blue("Blue"),
+    Black("Black"),
+    Red("Red"),
+    Green("Green"),
+    Colorless("Colorless"),
+    Storm("Storm"),
 }
 
 data class Player(
@@ -117,6 +128,17 @@ class GameState(private val prefs: SharedPreferences, private val clock: () -> L
     }
 
     val history = mutableStateListOf<HistoryEntry>().apply { addAll(loadHistory()) }
+
+    /** Deliberately never saved: the tracker starts from 0 each time the app does. */
+    private val trackers = mutableStateMapOf<Tracker, Int>()
+
+    fun tracked(tracker: Tracker): Int = trackers[tracker] ?: 0
+
+    fun changeTracker(tracker: Tracker, amount: Int) {
+        trackers[tracker] = (tracked(tracker) + amount).coerceIn(0, MAX_COUNTER)
+    }
+
+    fun resetTrackers() = trackers.clear()
 
     fun isEliminated(seat: Int): Boolean {
         val p = players[seat]
