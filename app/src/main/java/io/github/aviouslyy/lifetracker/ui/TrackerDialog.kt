@@ -107,10 +107,10 @@ private fun TrackerTile(tracker: Tracker, value: Int, onChange: (Int) -> Unit, m
             StepZone("Add one ${tracker.label}", 1, onChange, Modifier.weight(1f))
         }
         Glyph("−", Modifier.align(Alignment.CenterStart).padding(start = 16.dp))
+        // The gap between the badge and the number sits on the tile's centre line, where the tap halves meet.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TrackerBadge(tracker)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { TrackerBadge(tracker) }
             Spacer(Modifier.width(12.dp))
-            // A fixed width keeps the badges lined up as the numbers grow.
             Text(
                 text = value.toString(),
                 color = Color.White,
@@ -118,7 +118,7 @@ private fun TrackerTile(tracker: Tracker, value: Int, onChange: (Int) -> Unit, m
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 style = NumberStyle,
-                modifier = Modifier.width(44.dp),
+                modifier = Modifier.weight(1f),
             )
         }
         Glyph("+", Modifier.align(Alignment.CenterEnd).padding(end = 16.dp))
@@ -147,6 +147,8 @@ private fun TrackerBadge(tracker: Tracker) {
             .size(36.dp)
             .clip(CircleShape)
             .background(trackerColor(tracker))
+            // Keeps the black badge visible on the near-black tile.
+            .border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape)
             .semantics { contentDescription = tracker.label },
         contentAlignment = Alignment.Center,
     ) {
