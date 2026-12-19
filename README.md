@@ -70,7 +70,7 @@ To build the Android app locally you need JDK 17 and the Android SDK:
 ```
 
 `-Psideload=true` builds the app under the ID used by the APK on GitHub. Without it, the app gets its Google Play ID
-(`io.github.aviouslyy.onyx`) and installs next to that one.
+(`com.arcavios.onyx`) and installs next to that one.
 
 To build the iOS app you need a Mac with Xcode and JDK 17. Open `iosApp/iosApp.xcodeproj`, choose your team under
 Signing & Capabilities, and run. The first build takes a while, as it compiles the Kotlin code as well.
