@@ -25,7 +25,7 @@ The controls follow [Carbon](https://apps.apple.com/us/app/carbon-mtg-tabletop-u
 the MTG life counter a lot of players liked:
 
 - **Tap above** a life total to gain 1, **tap below** it to lose 1 (or right and left, with landscape taps). **Press and hold** for 10.
-  A badge beside the total shows how much it just changed.
+  A badge above the total shows how much it just changed.
 - **Swipe down** on a player (or tap their name) to open their counters: poison, energy, experience,
   commander tax, the monarch, the initiative and the City's Blessing, plus **commander damage from each opponent**.
   Commander damage also comes off the life total. Counters in use show as small badges beside the life total.
