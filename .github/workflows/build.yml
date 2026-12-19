@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   # The Android APK.
-  build:
+  build-android:
+    name: build android
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +45,8 @@ jobs:
           if-no-files-found: error
 
   # The iOS IPA. It is unsigned, so whoever installs it signs it with their own Apple ID.
-  ios:
+  build-ios:
+    name: build ios
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -91,7 +93,7 @@ jobs:
   # .../releases/latest/download/mtg-life-tracker.apk (or .ipa) always serves the newest build.
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build, ios]
+    needs: [build-android, build-ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
